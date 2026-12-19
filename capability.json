@@ -1,7 +1,25 @@
 {
   "id": "cmsblock",
   "widget": "cmsblock",
-  "description": "",
+  "description": "Allow content editors to create, style, review and publish responsive website content blocks using AI-assisted generation and human approval.",
+  "useCases": [
+    "Display the editor title using the title and colour defined in the contract.",
+    "Allow content editors to create or modify content using plain text or HTML.",
+    "Allow content editors to select an editorial, feature or promotional template.",
+    "Allow content editors to position an image above, to the left or to the right of the content.",
+    "Allow content editors to provide an image URL and alternative text.",
+    "Allow content editors to preview the source content before generating a draft.",
+    "Allow content editors to save their content and presentation preferences.",
+    "Allow content editors to discard unsaved changes and restore the previously saved content.",
+    "Prevent draft generation until the source content and presentation preferences have been saved.",
+    "Allow content editors to request an AI-generated draft using the saved content and presentation preferences.",
+    "Allow content editors to review and modify the generated draft before publication.",
+    "Prevent publication while the generated draft contains unsaved changes.",
+    "Allow content editors to approve and request publication of the reviewed draft.",
+    "Allow content editors to reject a generated draft and return to editing.",
+    "Display the published revision independently of subsequent draft changes.",
+    "Inform content editors when loading, saving, generating or publishing content fails."
+  ],
   "signals": {
     "consumes": [],
     "emits": []
