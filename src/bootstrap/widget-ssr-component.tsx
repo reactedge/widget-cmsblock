@@ -1,18 +1,14 @@
+import type { PreviewProps } from "../../api/types/ssr.js";
+import { isCmsBlockBootstrap } from "../services/cmsblock/CmsBlockApi.ts";
 import { WIDGET_ID } from "./config/Config.ts";
-import type { ReactEdgeRuntimeConfig } from "./config/Config.ts";
-import type { BootstrapData } from "./ssr/render.tsx";
 import { WidgetView } from "./view/WidgetView.tsx";
 
-interface WidgetRootProps {
-    contract: unknown;
-    runtime: ReactEdgeRuntimeConfig;
-    bootstrap: BootstrapData;
-}
-
-export function WidgetComponent({ contract, runtime, bootstrap }: WidgetRootProps) {
+export function WidgetComponent({ contract, runtime, bootstrap }: PreviewProps) {
     return (
         <div className={`reactedge-${WIDGET_ID}`}>
-            <WidgetView contract={contract} runtime={runtime} bootstrapData={bootstrap} />
+            {isCmsBlockBootstrap(bootstrap) && (
+                <WidgetView contract={contract} runtime={runtime} bootstrapData={bootstrap} />
+            )}
         </div>
     );
 }
