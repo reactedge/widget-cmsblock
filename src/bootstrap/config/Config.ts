@@ -5,28 +5,22 @@ import {
     type SchemaRuntimeConfig,
 } from "./ConfigSchemaRuntime.ts";
 
-export interface RuntimeConfig {
-    readonly storeCode: string;
-    readonly sku: string;
-    readonly category?: string | undefined;
-}
-
-export interface CmsBlockApiIntegration {
-    readonly api: string;
-}
-
+export type RuntimeConfig = Readonly<SchemaRuntimeConfig["context"]>;
+export type CmsBlockApiIntegration = Readonly<SchemaRuntimeConfig["integrations"]["cmsblockApi"]>;
 export type ReactEdgeRuntimeConfig = SchemaRuntimeConfig;
 
-export interface WidgetConfig {
-    readonly data: SchemaWidgetConfig["data"];
-    readonly settings: SchemaWidgetConfig["settings"];
-    readonly runtime: RuntimeConfig;
-    readonly integrations: {
-        readonly cmsblockApi: CmsBlockApiIntegration;
-    };
-}
+export type PreviewWidgetConfig = Readonly<SchemaWidgetConfig & { runtime?: never; integrations?: never }>;
+export type ResolvedWidgetConfig = Readonly<SchemaWidgetConfig & {
+    runtime: RuntimeConfig;
+    integrations: SchemaRuntimeConfig["integrations"];
+}>;
+export type WidgetConfig = ResolvedWidgetConfig;
 
 export const WIDGET_ID = "cmsblock";
+
+export function readPreviewConfig(contract: unknown): PreviewWidgetConfig {
+    return Object.freeze(parseConfig(contract));
+}
 
 export function readWidgetConfig(
     contract: unknown,
@@ -37,13 +31,13 @@ export function readWidgetConfig(
         const parsedContract = parseConfig(contract);
         const parsedRuntime = parseRuntimeConfig(runtime);
         const resolved = resolveConfig(parsedContract, parsedRuntime);
-        activity?.log("bootstrap", "Config resolved", resolved);
-        return Object.freeze(resolved);
+        activity?.log("bootstrap", "Config resolved");
+        return resolved;
     } catch (error) {
         activity?.log(
             "bootstrap",
             "Invalid widget contract or runtime configuration",
-            error instanceof Error ? error.message : error,
+            undefined,
             "error"
         );
         throw error;
@@ -54,10 +48,9 @@ export function resolveConfig(
     widget: SchemaWidgetConfig,
     runtime: SchemaRuntimeConfig
 ): WidgetConfig {
-    return {
-        data: widget.data,
-        settings: widget.settings,
+    return Object.freeze({
+        ...widget,
         runtime: runtime.context,
         integrations: runtime.integrations,
-    };
+    });
 }

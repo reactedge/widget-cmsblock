@@ -23,7 +23,10 @@ const WidgetSettingsSchema = z.object({
 export const WidgetConfigSchema = z.object({
     data: WidgetDataSchema,
     settings: WidgetSettingsSchema,
-}).passthrough();
+    integration: z.object({
+        requires: z.array(z.literal("cmsblockApi")).length(1),
+    }),
+});
 
 export type SchemaWidgetConfig =
     z.infer<typeof WidgetConfigSchema>;

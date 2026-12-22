@@ -1,24 +1,22 @@
-import type { CmsBlockRecord } from "../../services/cmsblock/CmsBlockApi.ts";
-import { CmsBlockPublishedContent } from "../../components/CmsBlockPublishedContent.tsx";
+import { PublishedBlock } from "./PublishedBlock.tsx";
+import { readPreviewConfig } from "../config/Config.ts";
 
 type Props = {
     contract?: unknown;
     runtime?: unknown;
-    bootstrapData?: { record: CmsBlockRecord | null };
+    bootstrapData?: unknown;
 };
 
-/** Server rendered view: no editor state, API client, or editor controls. */
-export const WidgetView = ({ bootstrapData }: Props) => {
-    const record = bootstrapData?.record;
-    const published = record?.published;
+export const WidgetView = ({ contract, runtime, bootstrapData }: Props) => {
+    if (runtime !== undefined || bootstrapData !== undefined) {
+        return <PublishedBlock bootstrap={bootstrapData} />;
+    }
 
-    if (!record || !published) return null;
-
+    const { data } = readPreviewConfig(contract);
     return (
-        <CmsBlockPublishedContent
-            revision={published}
-            templateId={record.templateId}
-            layoutId={published.layoutId ?? record.layoutId ?? "image-above"}
-        />
+        <article>
+            <h2 data-cmsblock-title>{data.title}</h2>
+            {data.source.content && <p>{data.source.content}</p>}
+        </article>
     );
 };
