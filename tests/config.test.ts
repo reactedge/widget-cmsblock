@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
+import { renderHtml } from "../src/bootstrap/ssr/render.tsx";
+import type { CmsBlockRecord } from "../src/services/cmsblock/CmsBlockApi.ts";
+
+const contract = {
+    data: { title: "News & events" },
+    settings: { colour: "#234" },
+    integration: { requires: ["cmsblockApi"] },
+};
+const cmsblockApi = { api: "https://cms.example.test/api" };
+const context = { storeCode: "uk", sku: "ABC", category: "garden" };
+const runtime = { integrations: { cmsblockApi }, context };
+const source = { format: "html", content: "<b>Draft</b>" } as const;
+const draft = { ...contract, data: { ...contract.data, source } };
+
+test("both readers freeze schema defaults and the browser exposes only the CMS service and supported context", () => {
+    const preview = readPreviewConfig(contract);
+    const browser = readWidgetConfig(contract, {
+        context: { ...context, unrelated: "ignored" },
+        integrations: { cmsblockApi, unrelated: {} },
+    });
+    assert.ok(Object.isFrozen(preview) && Object.isFrozen(browser));
+    assert.deepEqual(preview, {
+        ...contract,
+        data: { ...contract.data, templateId: "editorial", source: { format: "text", content: "" } },
+    });
+    assert.deepEqual(browser, { ...preview, runtime: context, integrations: { cmsblockApi } });
+});
+
+test("both readers validate the title and require exactly one CMS service declaration", () => {
+    const declarations = [undefined, [], ["other"], ["cmsblockApi", "cmsblockApi"]];
+    const invalid = declarations.map(requires => ({ ...contract, integration: { requires } }));
+    for (const input of [...invalid, { ...contract, integration: undefined }, { ...contract, data: { title: "" } }]) {
+        assert.throws(() => readPreviewConfig(input));
+        assert.throws(() => readWidgetConfig(input, runtime));
+    }
+});
+
+test("browser configuration requires an HTTP or HTTPS CMS service and store context", () => {
+    for (const invalid of [undefined, {}, { storeCode: "uk" }, { sku: "ABC" }]) {
+        assert.throws(() => readWidgetConfig(contract, { ...runtime, context: invalid }));
+    }
+    assert.throws(() => readWidgetConfig(contract, { context, integrations: {} }));
+    for (const api of [undefined, "", "/api", "ftp://cms.example.test"]) {
+        assert.throws(() => readWidgetConfig(contract, { context, integrations: { cmsblockApi: { api } } }));
+    }
+    const local = { api: "http://localhost:4180" };
+    const browser = readWidgetConfig(contract, { context, integrations: { cmsblockApi: local } });
+    assert.deepEqual(browser.integrations.cmsblockApi, local);
+});
+
+test("contract-only SSR renders the title and escapes authored HTML without editor controls", () => {
+    const html = renderHtml(draft);
+    assert.match(html, /News &amp; events/);
+    assert.match(html, /&lt;b&gt;Draft&lt;\/b&gt;/);
+    assert.doesNotMatch(html, /<b>|<button|<textarea|<input|contenteditable|data-cmsblock-published/i);
+});
+
+test("hosted SSR suppresses drafts until a published revision is available", () => {
+    const record: CmsBlockRecord = {
+        id: "demo", revision: 2, source, templateId: "editorial", layoutId: "image-above",
+        pending: { html: "<p>Pending</p>", css: "", revision: 2, status: "inreview" },
+        published: null,
+    };
+    for (const html of [renderHtml(draft, runtime), renderHtml(draft, undefined, { record: null }),
+        renderHtml(draft, runtime, { record })]) {
+        assert.doesNotMatch(html, /News|Draft|Pending|data-cmsblock-published/);
+    }
+    record.published = { html: "<p>Approved</p>", css: "", revision: 1, status: "approved" };
+    const published = renderHtml(draft, runtime, { record });
+    assert.match(published, /<p>Approved<\/p>/);
+    assert.doesNotMatch(published, /News|Draft|Pending/);
+});

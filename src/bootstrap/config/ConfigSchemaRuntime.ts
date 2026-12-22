@@ -3,15 +3,15 @@ import { z } from "zod";
 export const SchemaRuntimeConfig = z.object({
     integrations: z.object({
         cmsblockApi: z.object({
-            api: z.string().url(),
-        }).strict(),
-    }).passthrough(),
+            api: z.url({ protocol: /^https?$/ }),
+        }),
+    }),
     context: z.object({
         storeCode: z.string(),
         sku: z.string(),
         category: z.string().optional(),
-    }).passthrough(),
-}).passthrough();
+    }),
+});
 
 export type SchemaRuntimeConfig =
     z.infer<typeof SchemaRuntimeConfig>;
