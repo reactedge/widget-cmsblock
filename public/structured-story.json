@@ -2,65 +2,71 @@
   "data": {
     "title": "Our story",
     "structured": {
-      "blockId": "florist-home-story",
+      "blockId": "florist-banner",
       "templateId": "story",
       "fields": [
         {
-          "key": "imageSrc",
-          "label": "Image path",
+          "key": "image",
+          "label": "Image",
+          "type": "object",
+          "fields": [
+            {
+              "key": "src",
+              "label": "Image path",
+              "type": "text"
+            },
+            {
+              "key": "alt",
+              "label": "Image alternative text",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "key": "eyebrow",
+          "label": "Eyebrow",
           "type": "text"
         },
         {
-          "key": "imageAlt",
-          "label": "Image alternative text",
+          "key": "title",
+          "label": "Title",
           "type": "text"
         },
         {
-          "key": "label",
-          "label": "Section label",
-          "type": "text"
+          "key": "content",
+          "label": "Content (HTML)",
+          "type": "html"
         },
         {
-          "key": "heading",
-          "label": "Heading",
-          "type": "text"
-        },
-        {
-          "key": "emphasis",
-          "label": "Emphasised heading",
-          "type": "text"
-        },
-        {
-          "key": "paragraphOne",
-          "label": "First paragraph",
-          "type": "textarea"
-        },
-        {
-          "key": "paragraphTwo",
-          "label": "Second paragraph",
-          "type": "textarea"
-        },
-        {
-          "key": "linkLabel",
-          "label": "Link text",
-          "type": "text"
-        },
-        {
-          "key": "linkHref",
-          "label": "Link destination",
-          "type": "text"
+          "key": "cta",
+          "label": "CTA",
+          "type": "object",
+          "fields": [
+            {
+              "key": "label",
+              "label": "Link text",
+              "type": "text"
+            },
+            {
+              "key": "href",
+              "label": "Link destination",
+              "type": "text"
+            }
+          ]
         }
       ],
       "initialContent": {
-        "imageSrc": "/5409710.webp",
-        "imageAlt": "Florist arranging fresh flowers at a wooden workbench",
-        "label": "Our story",
-        "heading": "Your local",
-        "emphasis": "Bristol florist",
-        "paragraphOne": "We’re Poppy & Fern, a small independent flower studio in Bishopston, Bristol.",
-        "paragraphTwo": "Each morning we pick out the stems that catch our eye at market. Back at the bench, we tie each bouquet by hand, mixing bold colours with a little wild greenery.",
-        "linkLabel": "Talk to a florist",
-        "linkHref": "/contact"
+        "image": {
+          "src": "/5409710.webp",
+          "alt": "Florist arranging fresh flowers at a wooden workbench"
+        },
+        "eyebrow": "Our story",
+        "title": "Your local Bristol florist",
+        "content": "<p>We’re Poppy &amp; Fern, a small independent flower studio in Bishopston, Bristol.</p>\n<p>Each morning we pick out the stems that catch our eye at market. Back at the bench, we tie each bouquet by hand, mixing bold colours with a little wild greenery.</p>",
+        "cta": {
+          "label": "Talk to a florist",
+          "href": "/contact"
+        }
       }
     }
   },

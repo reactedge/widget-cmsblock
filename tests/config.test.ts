@@ -90,3 +90,9 @@ test("Structured contracts accept different host-defined fields without an API d
         assert.throws(() => readPreviewConfig(invalid));
     }
 });
+
+test("Configured block identifiers are preserved and unsafe values are rejected", () => {
+    const named = readWidgetConfig(contract, { ...runtime, context: { ...context, blockId: "florist-banner" } });
+    assert.equal(named.runtime.blockId, "florist-banner");
+    assert.throws(() => readWidgetConfig(contract, { ...runtime, context: { ...context, blockId: "../other" } }));
+});

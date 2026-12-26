@@ -1,8 +1,9 @@
-export type TextField = { key: string; label: string; type: "text" | "textarea" };
+export type TextField = { key: string; label: string; type: "text" | "textarea" | "html" };
 export type CollectionField = { key: string; label: string; type: "collection"; fields: TextField[] };
-export type StructuredField = TextField | CollectionField;
+export type ObjectField = { key: string; label: string; type: "object"; fields: TextField[] };
+export type StructuredField = TextField | CollectionField | ObjectField;
 export type StructuredRow = Record<string, string>;
-export type StructuredContent = Record<string, string | StructuredRow[]>;
+export type StructuredContent = Record<string, string | StructuredRow | StructuredRow[]>;
 export type StructuredTemplate = {
     blockId: string;
     templateId: string;
@@ -25,7 +26,8 @@ export function matchesContent(fields: StructuredField[], content: unknown): con
         const value = values[field.key];
         return field.type === "collection"
             ? Array.isArray(value) && value.length <= 100 && value.every(row => matchesRow(field.fields, row))
-            : typeof value === "string" && value.length <= 100_000;
+            : field.type === "object" ? matchesRow(field.fields, value)
+                : typeof value === "string" && value.length <= 100_000;
     });
 }
 

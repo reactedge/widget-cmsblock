@@ -12,12 +12,15 @@ development URL and API-backed AI workflow are unchanged.
 The two contracts in public/structured-story.json and public/structured-delivery.json
 are based on the florist case study's Story.tsx and Information.tsx front card.
 CMSBlock only reads field descriptors and content. Text, multiline fields and
-collections are supported; image paths, alt text and link destinations are
-ordinary content strings. No HTML is generated or executed and no image is
+HTML source, grouped objects and collections are supported. The banner has an
+image object, eyebrow, title, HTML content and one CTA link; the region has an
+eyebrow, title, HTML content and a collection of CTA links. No HTML is generated or executed and no image is
 fetched. The published JSON is the boundary for a future host component.
 
-Each template has fields, initialContent, blockId and templateId. The latter
-two identify its local draft/published record. The original content is revision
+Each template has fields, initialContent, blockId and templateId. The block IDs
+are florist-banner and florist-region. The ID identifies its local draft/published record.
+The changed experimental contracts use a new local storage namespace; prior local
+drafts are not migrated. The original content is revision
 0. Save persists a draft; publish copies a saved draft into a new revision.
 Discard restores the saved draft. No generation or API request is made by the
 structured editor.
@@ -25,12 +28,14 @@ structured editor.
 This is a browser-local contract experiment, not a production CMS. Content
 is not shared across browsers or devices, and clearing site data resets the
 experiment. Concurrent editors are not coordinated. The existing CMS API
-only accepts /cmsblock/blocks/demo and publishes HTML/CSS; it cannot yet
-persist independent structured blocks, and it has no authentication. Do not
+uses a configurable runtime context.blockId (default demo) when paired with the
+API identifier refactoring. The legacy API publishes HTML/CSS; it cannot yet
+persist the new structured JSON records, and it has no authentication. Do not
 expose it publicly. A future adapter must provide authenticated server storage
 and validate content against the host's schema; hosts must validate image and
 link URLs before rendering. The florist application and RegionMap are untouched.
-The delivery fixture contains editorial front-card information only.
+The delivery fixture contains editorial front-card information and its existing
+contact CTA. The View map/View list control and all map behavior remain host-owned.
 
 Checks:
 - `npm run build` and `npm run test:package` in the widget.

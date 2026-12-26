@@ -5,7 +5,7 @@ export type StructuredRecord = { draft: StructuredContent; published: Structured
 type StorageAccess = Pick<Storage, "getItem" | "setItem">;
 
 export function storageKey(template: StructuredTemplate): string {
-    return `reactedge:cmsblock:structured:v1:${template.templateId}:${template.blockId}`;
+    return `reactedge:cmsblock:structured:v2:${template.blockId}`;
 }
 
 export function loadStructuredRecord(storage: StorageAccess, template: StructuredTemplate): StructuredRecord {

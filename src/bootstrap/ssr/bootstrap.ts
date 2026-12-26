@@ -11,7 +11,7 @@ export async function loadRuntime(): Promise<ReactEdgeRuntimeConfig> {
 }
 
 export async function buildBootstrap(runtime: ReactEdgeRuntimeConfig) {
-    const cmsBlockApi = createCmsBlockApiClient(runtime.integrations.cmsblockApi.api);
+    const cmsBlockApi = createCmsBlockApiClient(runtime.integrations.cmsblockApi.api, runtime.context.blockId);
     return {
         record: await cmsBlockApi.get(),
     };

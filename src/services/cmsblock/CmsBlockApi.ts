@@ -9,7 +9,7 @@ export interface CmsBlockRevision {
 }
 
 export interface CmsBlockRecord extends CmsBlockDraft {
-    id: "demo";
+    id: string;
     revision: number;
     pending: CmsBlockRevision | null;
     published: CmsBlockRevision | null;
@@ -34,8 +34,9 @@ export interface CmsBlockApiClient {
     reject(): Promise<CmsBlockRecord | null>;
 }
 
-export function createCmsBlockApiClient(apiUrl: string): CmsBlockApiClient {
-    const base = apiUrl.replace('/\\/+$/', "") + "/cmsblock/blocks/demo";
+export function createCmsBlockApiClient(apiUrl: string, blockId = "demo"): CmsBlockApiClient {
+    if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(blockId)) throw new Error("Invalid CMSBlock identifier.");
+    const base = apiUrl.replace(/\/+$/, "") + "/cmsblock/blocks/" + encodeURIComponent(blockId);
 
     async function request(
         path: string,
@@ -80,6 +81,9 @@ export function createCmsBlockApiClient(apiUrl: string): CmsBlockApiClient {
             throw new Error(message);
         }
 
+        if (!data || typeof data !== "object" || !("id" in data) || data.id !== blockId) {
+            throw new Error("CMSBlock service returned a record for another identifier.");
+        }
         return data as CmsBlockRecord;
     }
 

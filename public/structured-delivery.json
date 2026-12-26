@@ -2,68 +2,50 @@
   "data": {
     "title": "Local delivery",
     "structured": {
-      "blockId": "florist-home-delivery",
+      "blockId": "florist-region",
       "templateId": "delivery",
       "fields": [
         {
-          "key": "label",
-          "label": "Section label",
+          "key": "eyebrow",
+          "label": "Eyebrow",
           "type": "text"
         },
         {
-          "key": "heading",
-          "label": "Heading",
+          "key": "title",
+          "label": "Title",
           "type": "text"
         },
         {
-          "key": "emphasis",
-          "label": "Emphasised heading",
-          "type": "text"
+          "key": "content",
+          "label": "Content (HTML)",
+          "type": "html"
         },
         {
-          "key": "description",
-          "label": "Description",
-          "type": "textarea"
-        },
-        {
-          "key": "areas",
-          "label": "Delivery area",
+          "key": "cta",
+          "label": "CTA link",
           "type": "collection",
           "fields": [
             {
-              "key": "postcode",
-              "label": "Postcode",
+              "key": "label",
+              "label": "Link text",
               "type": "text"
             },
             {
-              "key": "neighbourhood",
-              "label": "Neighbourhood",
+              "key": "href",
+              "label": "Link destination",
               "type": "text"
             }
           ]
         }
       ],
       "initialContent": {
-        "label": "Local delivery",
-        "heading": "Flowers within",
-        "emphasis": "24 hours",
-        "description": "We deliver within 24 hours of order confirmation across these Bristol neighbourhoods.",
-        "areas": [
+        "eyebrow": "Local delivery",
+        "title": "Flowers within 24 hours",
+        "content": "<p>We deliver within 24 hours of order confirmation across these Bristol neighbourhoods.</p>\n<ul>\n<li><strong>BS1</strong> City Centre &amp; Harbourside</li>\n<li><strong>BS6</strong> Redland &amp; Cotham</li>\n<li><strong>BS7</strong> Bishopston &amp; Horfield</li>\n<li><strong>BS8</strong> Clifton &amp; Hotwells</li>\n</ul>",
+        "cta": [
           {
-            "postcode": "BS1",
-            "neighbourhood": "City Centre & Harbourside"
-          },
-          {
-            "postcode": "BS6",
-            "neighbourhood": "Redland & Cotham"
-          },
-          {
-            "postcode": "BS7",
-            "neighbourhood": "Bishopston & Horfield"
-          },
-          {
-            "postcode": "BS8",
-            "neighbourhood": "Clifton & Hotwells"
+            "label": "Check your postcode",
+            "href": "/contact"
           }
         ]
       }

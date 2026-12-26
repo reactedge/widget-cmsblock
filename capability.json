@@ -23,7 +23,8 @@
     "Allow content editors to edit, add and remove entries from a structured content collection.",
     "Allow content editors to save, review, discard unsaved changes and publish structured content without generation.",
     "Keep saved drafts and published structured revisions independent for each block across browser reloads.",
-    "Inform content editors when browser-local structured content cannot be loaded or saved."
+    "Inform content editors when browser-local structured content cannot be loaded or saved.",
+    "Allow hosts to configure a CMSBlock identifier so the existing API workflow addresses the selected block."
   ],
   "signals": {
     "consumes": [],

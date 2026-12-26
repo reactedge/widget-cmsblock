@@ -32,7 +32,8 @@ function LegacyWidgetWrapper({ contract, runtime, bootstrap }: Props) {
     const activity = useActivityContext();
     const [bootReady, setBootReady] = useState(false);
     const config = readWidgetConfig(contract, runtime, activity);
-    const initialData: CmsBlockBootstrap | undefined = isCmsBlockBootstrap(bootstrap)
+    const initialData: CmsBlockBootstrap | undefined = isCmsBlockBootstrap(bootstrap) &&
+        (bootstrap.record === null || bootstrap.record.id === (config.runtime.blockId ?? "demo"))
         ? bootstrap
         : undefined;
 
