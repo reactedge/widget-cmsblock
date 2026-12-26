@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { StructuredContentSchema } from "./StructuredContentSchema.ts";
 
 const WidgetSourceSchema = z.object({
     format: z.enum(["text", "html"]),
@@ -10,6 +11,7 @@ const WidgetDataSchema = z.object({
     source: WidgetSourceSchema,
     templateId: z.enum(["editorial", "feature", "promotion"]).default("editorial"),
     layoutId: z.enum(["image-above", "image-left", "image-right"]).optional(),
+    structured: StructuredContentSchema.optional(),
     image: z.object({
         src: z.string().url().max(2000),
         alt: z.string().max(500),
@@ -24,8 +26,14 @@ export const WidgetConfigSchema = z.object({
     data: WidgetDataSchema,
     settings: WidgetSettingsSchema,
     integration: z.object({
-        requires: z.array(z.literal("cmsblockApi")).length(1),
+        requires: z.array(z.literal("cmsblockApi")).max(1),
     }),
+}).superRefine((config, ctx) => {
+    const expected = config.data.structured ? 0 : 1;
+    if (config.integration.requires.length !== expected) {
+        ctx.addIssue({ code: "custom", path: ["integration", "requires"],
+            message: "Structured experiments require no API; legacy CMSBlock requires cmsblockApi." });
+    }
 });
 
 export type SchemaWidgetConfig =

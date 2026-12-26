@@ -54,3 +54,9 @@ export function resolveConfig(
         integrations: runtime.integrations,
     });
 }
+
+/** Structured content is an opt-in, contract-only local experiment. */
+export function isStructuredContract(contract: unknown): boolean {
+    return typeof contract === "object" && contract !== null && "data" in contract &&
+        typeof contract.data === "object" && contract.data !== null && "structured" in contract.data;
+}

@@ -1,8 +1,9 @@
 import { useActivityContext } from "../activity/Context/useActivityContext.ts";
-import { readWidgetConfig } from "./config/Config.ts";
+import { isStructuredContract, readPreviewConfig, readWidgetConfig } from "./config/Config.ts";
 import { useEffect, useState } from "react";
 import { SystemStateProvider } from "../state/System/SystemStateProvider.tsx";
 import { SpinnerOverlay } from "../components/global/SpinnerOverlay.tsx";
+import { StructuredContentEditor } from "../components/StructuredContentEditor.tsx";
 import { WidgetCmsblock } from "../components/WidgetCmsblock.tsx";
 import {
     isCmsBlockBootstrap,
@@ -15,7 +16,17 @@ type Props = {
     bootstrap?: unknown;
 };
 
-export default function WidgetWrapper({ contract, runtime, bootstrap }: Props) {
+export default function WidgetWrapper(props: Props) {
+    if (isStructuredContract(props.contract)) {
+        const { data, settings } = readPreviewConfig(props.contract);
+        if (!data.structured) throw new Error("Missing structured content template.");
+        return <StructuredContentEditor key={`${data.structured.templateId}:${data.structured.blockId}`}
+            template={data.structured} title={data.title} colour={settings.colour} />;
+    }
+    return <LegacyWidgetWrapper {...props} />;
+}
+
+function LegacyWidgetWrapper({ contract, runtime, bootstrap }: Props) {
     const activity = useActivityContext();
     const [bootReady, setBootReady] = useState(false);
     const config = readWidgetConfig(contract, runtime, activity);

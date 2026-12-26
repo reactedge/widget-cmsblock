@@ -1,0 +1,78 @@
+{
+  "data": {
+    "title": "Local delivery",
+    "structured": {
+      "blockId": "florist-home-delivery",
+      "templateId": "delivery",
+      "fields": [
+        {
+          "key": "label",
+          "label": "Section label",
+          "type": "text"
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text"
+        },
+        {
+          "key": "emphasis",
+          "label": "Emphasised heading",
+          "type": "text"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "textarea"
+        },
+        {
+          "key": "areas",
+          "label": "Delivery area",
+          "type": "collection",
+          "fields": [
+            {
+              "key": "postcode",
+              "label": "Postcode",
+              "type": "text"
+            },
+            {
+              "key": "neighbourhood",
+              "label": "Neighbourhood",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "initialContent": {
+        "label": "Local delivery",
+        "heading": "Flowers within",
+        "emphasis": "24 hours",
+        "description": "We deliver within 24 hours of order confirmation across these Bristol neighbourhoods.",
+        "areas": [
+          {
+            "postcode": "BS1",
+            "neighbourhood": "City Centre & Harbourside"
+          },
+          {
+            "postcode": "BS6",
+            "neighbourhood": "Redland & Cotham"
+          },
+          {
+            "postcode": "BS7",
+            "neighbourhood": "Bishopston & Horfield"
+          },
+          {
+            "postcode": "BS8",
+            "neighbourhood": "Clifton & Hotwells"
+          }
+        ]
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": []
+  }
+}

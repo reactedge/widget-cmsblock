@@ -1,7 +1,7 @@
 {
   "id": "cmsblock",
   "widget": "cmsblock",
-  "description": "Allow content editors to create, style, review and publish responsive website content blocks using AI-assisted generation and human approval.",
+  "description": "Allow content editors to edit, review and publish website content blocks, including AI-assisted generation and host-defined structured content.",
   "useCases": [
     "Display the editor title using the title and colour defined in the contract.",
     "Allow content editors to create or modify content using plain text or HTML.",
@@ -18,7 +18,12 @@
     "Allow content editors to approve and request publication of the reviewed draft.",
     "Allow content editors to reject a generated draft and return to editing.",
     "Display the published revision independently of subsequent draft changes.",
-    "Inform content editors when loading, saving, generating or publishing content fails."
+    "Inform content editors when loading, saving, generating or publishing content fails.",
+    "Allow content editors to edit fields from two different host-defined structured content templates without selecting a layout or generating a draft with AI.",
+    "Allow content editors to edit, add and remove entries from a structured content collection.",
+    "Allow content editors to save, review, discard unsaved changes and publish structured content without generation.",
+    "Keep saved drafts and published structured revisions independent for each block across browser reloads.",
+    "Inform content editors when browser-local structured content cannot be loaded or saved."
   ],
   "signals": {
     "consumes": [],

@@ -9,21 +9,21 @@
     import { ResourceLoader } from "@reactedge/framework/contract";
 
     const loader = new ResourceLoader();
-
-    const contract = await loader.loadContract("default.json");
-    const runtime = await loader.loadRuntime();
-
     const element = document.querySelector("cmsblock-widget");
+    if (!element) throw new Error("cmsblock-widget element not found");
 
-    if (!element) {
-        throw new Error(
-            "cmsblock-widget element not found"
-        );
+    if (new URLSearchParams(location.search).get("structured") === "1") {
+        for (const [index, name] of ["story", "delivery"].entries()) {
+            const host = index === 0 ? element : document.createElement("cmsblock-widget");
+            if (index !== 0) document.body.append(host);
+            const contract = await loader.loadContract(`structured-${name}.json`);
+            mount(host, contract, undefined, undefined);
+        }
+    } else {
+        const contract = await loader.loadContract("default.json");
+        const runtime = await loader.loadRuntime();
+        requestAnimationFrame(() => mount(element, contract, undefined, runtime));
     }
-
-    requestAnimationFrame(() => {
-        mount(element, contract, undefined, runtime);
-    });
 </script>
 
 </body>

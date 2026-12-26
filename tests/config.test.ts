@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
@@ -72,4 +73,20 @@ test("hosted SSR suppresses drafts until a published revision is available", () 
     const published = renderHtml(draft, runtime, { record });
     assert.match(published, /<p>Approved<\/p>/);
     assert.doesNotMatch(published, /News|Draft|Pending/);
+});
+
+test("Structured contracts accept different host-defined fields without an API declaration", () => {
+    for (const name of ["story", "delivery"]) {
+        const input = JSON.parse(readFileSync(new URL(`../public/structured-${name}.json`, import.meta.url), "utf8"));
+        const preview = readPreviewConfig(input);
+        assert.ok(preview.data.structured);
+        assert.deepEqual(preview.integration.requires, []);
+        const html = renderHtml(input);
+        assert.match(html, /<pre>/);
+        assert.doesNotMatch(html, /<button|<textarea|<input/);
+        assert.doesNotMatch(renderHtml(input, runtime), /<pre>|News|Draft/);
+        assert.throws(() => readPreviewConfig({ ...input, integration: { requires: ["cmsblockApi"] } }));
+        const invalid = { ...input, data: { ...input.data, structured: { ...input.data.structured, initialContent: {} } } };
+        assert.throws(() => readPreviewConfig(invalid));
+    }
 });

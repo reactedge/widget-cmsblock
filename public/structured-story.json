@@ -1,0 +1,73 @@
+{
+  "data": {
+    "title": "Our story",
+    "structured": {
+      "blockId": "florist-home-story",
+      "templateId": "story",
+      "fields": [
+        {
+          "key": "imageSrc",
+          "label": "Image path",
+          "type": "text"
+        },
+        {
+          "key": "imageAlt",
+          "label": "Image alternative text",
+          "type": "text"
+        },
+        {
+          "key": "label",
+          "label": "Section label",
+          "type": "text"
+        },
+        {
+          "key": "heading",
+          "label": "Heading",
+          "type": "text"
+        },
+        {
+          "key": "emphasis",
+          "label": "Emphasised heading",
+          "type": "text"
+        },
+        {
+          "key": "paragraphOne",
+          "label": "First paragraph",
+          "type": "textarea"
+        },
+        {
+          "key": "paragraphTwo",
+          "label": "Second paragraph",
+          "type": "textarea"
+        },
+        {
+          "key": "linkLabel",
+          "label": "Link text",
+          "type": "text"
+        },
+        {
+          "key": "linkHref",
+          "label": "Link destination",
+          "type": "text"
+        }
+      ],
+      "initialContent": {
+        "imageSrc": "/5409710.webp",
+        "imageAlt": "Florist arranging fresh flowers at a wooden workbench",
+        "label": "Our story",
+        "heading": "Your local",
+        "emphasis": "Bristol florist",
+        "paragraphOne": "We’re Poppy & Fern, a small independent flower studio in Bishopston, Bristol.",
+        "paragraphTwo": "Each morning we pick out the stems that catch our eye at market. Back at the bench, we tie each bouquet by hand, mixing bold colours with a little wild greenery.",
+        "linkLabel": "Talk to a florist",
+        "linkHref": "/contact"
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": []
+  }
+}
