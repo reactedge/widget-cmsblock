@@ -9,13 +9,18 @@ export function useStructuredContentController(template: StructuredTemplate) {
     const [message, setMessage] = useState("");
 
     useEffect(() => {
-        try {
-            const loaded = loadStructuredRecord(window.localStorage, template);
-            setRecord(loaded);
-            setDraft(loaded.draft);
-        } catch {
-            setError("Could not load browser-local content.");
-        }
+        const frame = requestAnimationFrame(() => {
+            try {
+                const loaded = loadStructuredRecord(window.localStorage, template);
+                setRecord(loaded);
+                setDraft(loaded.draft);
+                setError("");
+            } catch {
+                setRecord(null);
+                setError("Could not load browser-local content.");
+            }
+        });
+        return () => cancelAnimationFrame(frame);
     }, [template]);
 
     const dirty = record !== null && !sameContent(draft, record.draft);

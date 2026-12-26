@@ -1,6 +1,6 @@
 import { useActivityContext } from "../activity/Context/useActivityContext.ts";
 import { isStructuredContract, readPreviewConfig, readWidgetConfig } from "./config/Config.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SystemStateProvider } from "../state/System/SystemStateProvider.tsx";
 import { SpinnerOverlay } from "../components/global/SpinnerOverlay.tsx";
 import { StructuredContentEditor } from "../components/StructuredContentEditor.tsx";
@@ -17,8 +17,10 @@ type Props = {
 };
 
 export default function WidgetWrapper(props: Props) {
-    if (isStructuredContract(props.contract)) {
-        const { data, settings } = readPreviewConfig(props.contract);
+    const preview = useMemo(() => isStructuredContract(props.contract)
+        ? readPreviewConfig(props.contract) : null, [props.contract]);
+    if (preview) {
+        const { data, settings } = preview;
         if (!data.structured) throw new Error("Missing structured content template.");
         return <StructuredContentEditor key={`${data.structured.templateId}:${data.structured.blockId}`}
             template={data.structured} title={data.title} colour={settings.colour} />;
