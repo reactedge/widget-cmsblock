@@ -1,18 +1,24 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { checkNpmPackage } from "../../../packages/widget-build/shared-resources/widget-preset/testNpmPackage.mjs";
 import { WidgetComponent } from "../dist/npm/ssr.js";
 
 const id = checkNpmPackage({ css: true });
-for (const [file, title] of [["banner", "Your local Bristol florist"], ["region", "Flowers within 24 hours"]]) {
-    const contract = JSON.parse(readFileSync(`public/${file}.json`, "utf8"));
+const rendered = new Set();
+for (const file of readdirSync("public", { withFileTypes: true })) {
+    if (!file.isFile() || !file.name.endsWith(".json") || file.name === "reactedge-runtime.json") continue;
+    const contract = JSON.parse(readFileSync(`public/${file.name}`, "utf8"));
+    const { blockId, initialContent: { title } } = contract.data.structured;
+    rendered.add(blockId);
     const html = renderToStaticMarkup(createElement(WidgetComponent, { contract }));
     assert.ok(html.includes(`reactedge-${id}`));
     assert.ok(html.includes(`<h2>${title}</h2>`));
     assert.doesNotMatch(html, /<pre>|<button|<textarea|<input/);
 }
+
+assert.ok(rendered.size >= 2, "Expected two distinct structured blocks");
 
 const runtime = JSON.parse(readFileSync("public/reactedge-runtime.json", "utf8"));
 const bootstrap = { record: {

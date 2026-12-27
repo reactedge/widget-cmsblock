@@ -10,11 +10,12 @@ npm --prefix widgets-api/cmsblock start
 The local runtime points at the CMS Block API on port 4191. Open a single block
 on the widget dev server, normally http://localhost:5173.
 
-Open `/` to edit the default contract or `/ssr` to see its published revision.
-Use `/?contract=name` and `/ssr?contract=name` for another contract.
+Open `/` to edit the single contract selected in `index.html`. The editor
+currently loads the region. The published preview at `/ssr` uses `default.json`,
+which points to the banner. Use `/ssr?contract=name` with the selected file's
+name without `.json` to preview its published revision.
 
-The editor and SSR read `?contract=name` from `public/name.json`. The filename
-selects a contract. Its block ID identifies the saved record. Use
+The contract’s block ID identifies the saved record. Use
 `data.structured.blockId` for structured fields or `data.blockId` for the
 original editor. A host may supply `runtime.context.blockId` when the contract
 has no ID. Without either value the editor and hosted SSR reject the configuration

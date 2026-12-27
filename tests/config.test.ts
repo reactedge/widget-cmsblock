@@ -76,7 +76,7 @@ test("hosted SSR suppresses drafts until a published revision is available", () 
 });
 
 test("Banner and region use the CMS service and render contract previews as HTML", () => {
-    for (const name of ["banner", "region"]) {
+    for (const name of ["banner", "region"] as const) {
         const input = loadContract(name);
         const preview = readPreviewConfig(input);
         assert.ok(preview.data.structured);
