@@ -12,9 +12,13 @@ on the widget dev server, normally http://localhost:5173.
 
 | Block ID | Source | Editor | Published SSR |
 | --- | --- | --- | --- |
-| `florist-banner` | `public/default.json` | `/` or `/?contract=banner` | `/ssr` |
-| `florist-region` | `public/region.json` | `/?contract=region` | `/ssr?contract=region` |
+| `florist-banner` | `public/florist-banner.json` | `/?contract=florist-banner` | `/ssr?contract=florist-banner` |
+| `florist-region` | `public/florist-region.json` | `/?contract=florist-region` | `/ssr?contract=florist-region` |
 | `demo` | Original editor defaults | `/?contract=demo` | `/ssr?contract=demo` |
+
+The banner is the default at `/` and `/ssr`. Both routes still accept
+`?contract=banner` and `?contract=region`. For platform compatibility,
+`public/default.json` is a relative symlink to `florist-banner.json`.
 
 The contract's structured block ID takes precedence over the runtime context.
 For the original editor the runtime context selects the block, defaulting to

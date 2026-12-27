@@ -6,7 +6,7 @@ import { checkNpmPackage } from "../../../packages/widget-build/shared-resources
 import { WidgetComponent } from "../dist/npm/ssr.js";
 
 const id = checkNpmPackage({ css: true });
-for (const [file, title] of [["default", "Your local Bristol florist"], ["region", "Flowers within 24 hours"]]) {
+for (const [file, title] of [["florist-banner", "Your local Bristol florist"], ["florist-region", "Flowers within 24 hours"]]) {
     const contract = JSON.parse(readFileSync(`public/${file}.json`, "utf8"));
     const html = renderToStaticMarkup(createElement(WidgetComponent, { contract }));
     assert.ok(html.includes(`reactedge-${id}`));

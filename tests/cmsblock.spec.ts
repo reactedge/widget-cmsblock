@@ -18,7 +18,7 @@ let preview: Locator;
 
 test.beforeEach(async ({page}) => {
     service = new BlockService();
-    await page.route("**/default.json", route => route.fulfill({json: contract}));
+    await page.route("**/florist-banner.json", route => route.fulfill({json: contract}));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({json: {
         integrations: {cmsblockApi: {api: new URL(route.request().url()).origin}},
         context: {storeCode: "test", sku: "demo"},

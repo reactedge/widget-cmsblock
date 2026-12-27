@@ -33,14 +33,14 @@ async function prepare(page: Page) {
 }
 
 test("Show a single structured content editor with the fields defined by the selected contract.", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?contract=florist-banner");
     await expect(page.locator("cmsblock-widget")).toHaveCount(1);
     await expect(page.getByLabel("Image path")).toHaveValue("/5409710.webp");
     await expect(title(page)).toHaveValue("Your local Bristol florist");
     await expect(page.getByLabel("Link destination")).toHaveValue("/contact");
     expect(banner.calls).toEqual(["GET"]);
     expect(region.calls).toEqual([]);
-    await page.goto("/?contract=region");
+    await page.goto("/?contract=florist-region");
     await expect(page.locator("cmsblock-widget")).toHaveCount(1);
     await expect(title(page)).toHaveValue("Flowers within 24 hours");
     await expect(content(page)).toHaveValue(/BS8/);
@@ -50,7 +50,7 @@ test("Show a single structured content editor with the fields defined by the sel
 });
 
 test("Allow content editors to edit, add and remove entries from a structured content collection.", async ({ page }) => {
-    await page.goto("/?contract=region");
+    await page.goto("/?contract=florist-region");
     await button(page, "Add CTA link").click();
     await page.getByLabel("Link text 2").fill("New link");
     await page.getByLabel("Link destination 2").fill("/delivery");
@@ -90,7 +90,7 @@ test("Keep published HTML independent of unsaved changes and saved drafts across
     await button(page, "Edit").click();
     await content(page).fill("<p>Next banner</p>");
     await save(page);
-    await page.goto("/?contract=region");
+    await page.goto("/?contract=florist-region");
     await content(page).fill("<p>Region only</p>");
     await prepare(page);
     await button(page, "Approve and publish").click();
@@ -102,12 +102,12 @@ test("Keep published HTML independent of unsaved changes and saved drafts across
     await content(page).fill("Unsaved");
     await button(page, "Reset changes").click();
     await expect(content(page)).toHaveValue("<p>Next banner</p>");
-    await page.goto("/?contract=region");
+    await page.goto("/?contract=florist-region");
     await expect(live(page)).toHaveText("Region only");
 });
 
 test("Remove unsafe markup from the review preview and published HTML.", async ({ page }) => {
-    await page.goto("/?contract=region");
+    await page.goto("/?contract=florist-region");
     await prepare(page);
     await page.getByLabel("Draft HTML").fill('<p onclick="bad()">Safe</p><script>bad()</script><a href="jav&#97;script:x">x</a>');
     const preview = page.locator('[aria-label="CMSBlock draft"]');

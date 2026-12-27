@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("Allow hosts to configure a CMSBlock identifier so the existing API workflow addresses the selected block.", async ({ page }) => {
     const calls: string[] = [];
-    await page.route("**/default.json", route => route.fulfill({ json: {
+    await page.route("**/florist-banner.json", route => route.fulfill({ json: {
         data: { title: "Named block", source: { format: "text", content: "Initial content" } },
         settings: { colour: "#234" }, integration: { requires: ["cmsblockApi"] },
     } }));

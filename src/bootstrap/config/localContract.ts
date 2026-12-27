@@ -7,5 +7,5 @@ export function localContract(selected: string | null) {
             integration: { requires: ["cmsblockApi"] },
         };
     }
-    return selected === "region" ? "region.json" : "default.json";
+    return selected === "florist-region" || selected === "region" ? "florist-region.json" : "florist-banner.json";
 }

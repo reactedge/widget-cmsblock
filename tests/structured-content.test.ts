@@ -8,8 +8,8 @@ function fixture(name: string): StructuredTemplate {
     return JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8")).data.structured;
 }
 
-const story = fixture("default");
-const delivery = fixture("region");
+const story = fixture("florist-banner");
+const delivery = fixture("florist-region");
 
 test("Both actual content structures match their declared fields", () => {
     assert.ok(matchesContent(story.fields, story.initialContent));
@@ -44,4 +44,15 @@ test("The existing API client uses the selected block ID and preserves the demo 
         ]);
         assert.throws(() => createCmsBlockApiClient("https://cms.example.test", "../other"));
     } finally { globalThis.fetch = original; }
+});
+
+test("Local contract names match block IDs and preserve existing bookmarks", async () => {
+    const { localContract } = await import("../src/bootstrap/config/localContract.ts");
+    for (const value of [null, "banner", story.blockId]) {
+        assert.equal(localContract(value), `${story.blockId}.json`);
+    }
+    for (const value of ["region", delivery.blockId]) {
+        assert.equal(localContract(value), `${delivery.blockId}.json`);
+    }
+    assert.deepEqual(fixture("default"), story);
 });

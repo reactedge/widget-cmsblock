@@ -76,7 +76,7 @@ test("hosted SSR suppresses drafts until a published revision is available", () 
 });
 
 test("Banner and region use the CMS service and render contract previews as HTML", () => {
-    for (const name of ["default", "region"]) {
+    for (const name of ["florist-banner", "florist-region"]) {
         const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
         const preview = readPreviewConfig(input);
         assert.ok(preview.data.structured);
@@ -115,7 +115,7 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
     };
     try {
         const all = await buildBootstrap(runtime);
-        for (const name of ["default", "region"]) {
+        for (const name of ["florist-banner", "florist-region"]) {
             const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
             const id = input.data.structured.blockId;
             const html = renderHtml(input, runtime, all);
