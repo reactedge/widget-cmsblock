@@ -9,6 +9,12 @@ function generateHtml(record: CmsBlockRecord) {
         '<p class="cmsblock-copy">Draft: ' + record.source.content + '</p></div>';
 }
 
+function manualHtml({ source }: CmsBlockRecord) {
+    const links = source.links?.map(({ href, label, className }, index) =>
+        `<a href="${href}" class="${className ?? "cmsblock-cta-" + (index + 1)}">${label}</a>`);
+    return source.content + (links?.join(" ") ?? "");
+}
+
 export class BlockService {
     readonly id: string;
     constructor(id = "demo") { this.id = id; }
@@ -42,7 +48,7 @@ export class BlockService {
         if (action === "POST /generate" || action === "POST /manual") {
             record.pending = {
                 status: "inreview", revision: ++record.revision,
-                html: action === "POST /manual" ? record.source.content : generateHtml(record),
+                html: action === "POST /manual" ? manualHtml(record) : generateHtml(record),
                 css: "", layoutId: record.layoutId,
             };
             return;

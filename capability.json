@@ -21,6 +21,7 @@
     "Inform content editors when loading, saving, generating or publishing content fails.",
     "Show a single structured content editor with the fields defined by the selected contract.",
     "Allow content editors to edit, add and remove entries from a structured content collection.",
+    "Allow editors to assign a separate CSS class to each call-to-action link and retain it through publication.",
     "Review and publish a saved block manually without invoking AI.",
     "Keep published HTML independent of unsaved changes and saved drafts across blocks and reloads.",
     "Remove unsafe markup from the review preview and published HTML.",

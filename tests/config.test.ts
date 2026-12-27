@@ -84,7 +84,9 @@ test("Banner and region use the CMS service and render contract previews as HTML
         assert.equal(readWidgetConfig(input, runtime).runtime.blockId, preview.data.structured.blockId);
         const html = renderHtml(input);
         assert.match(html, /<h2>(Your local Bristol florist|Flowers within 24 hours)<\/h2>/);
-        assert.match(html, /<a href="\/contact">/);
+        assert.match(html, /<a [^>]*href="\/contact"/);
+        const suffix = name === "florist-banner" ? "contact" : "postcode";
+        assert.ok(html.includes(`class="cmsblock-cta-${suffix}"`));
         assert.doesNotMatch(html, /<pre>|initialContent/);
         assert.doesNotMatch(html, /<button|<textarea|<input/);
         assert.doesNotMatch(renderHtml(input, runtime), /<article|<pre>/);
@@ -130,4 +132,16 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
             assert.doesNotMatch(renderHtml(input, runtime, {publishedById: {[id]: pending}}), /Approved/);
         }
     } finally { globalThis.fetch = original; }
+});
+
+test("CTA previews use numbered classes when a class is missing or invalid", () => {
+    const input = JSON.parse(readFileSync(new URL("../public/florist-region.json", import.meta.url), "utf8"));
+    input.data.structured.initialContent.cta = [
+        {label: "Old link", href: "/old"},
+        {label: "Invalid class", href: "/invalid", className: 'cmsblock-cta-bad" onclick="bad()'},
+    ];
+    const html = renderHtml(input);
+    assert.match(html, /class="cmsblock-cta-1"/);
+    assert.match(html, /class="cmsblock-cta-2"/);
+    assert.doesNotMatch(html, /onclick/);
 });

@@ -26,6 +26,13 @@ For the original editor the runtime context selects the block, defaulting to
 The banner image path must resolve on the host or be replaced with an HTTPS URL.
 The region supports a collection of links.
 
+Each CTA has its own **CSS class** field. Enter a single class such as
+`cmsblock-cta-order` without a leading dot. Use the prefix `cmsblock-cta-`
+followed by up to 50 lowercase letters, digits, hyphens or underscores, starting
+with a letter or digit. Leave it empty to use a positional class such as
+`cmsblock-cta-1` or `cmsblock-cta-2`. Use a named class to keep the same CSS
+selector when a link changes position. Publish a new revision to update existing HTML.
+
 1. Choose **Edit**, change the fields and select **Save source**.
 2. Select **Prepare manual draft** for a review without AI. **Generate draft with AI**
    explicitly requests the configured generator.

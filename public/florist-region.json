@@ -34,6 +34,11 @@
               "key": "href",
               "label": "Link destination",
               "type": "text"
+            },
+            {
+              "key": "className",
+              "label": "CSS class",
+              "type": "text"
             }
           ]
         }
@@ -45,7 +50,8 @@
         "cta": [
           {
             "label": "Check your postcode",
-            "href": "/contact"
+            "href": "/contact",
+            "className": "cmsblock-cta-postcode"
           }
         ]
       }

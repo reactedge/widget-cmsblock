@@ -1,4 +1,4 @@
-export type CmsBlockLink = {label: string; href: string};
+export type CmsBlockLink = {label: string; href: string; className?: string};
 export type CmsBlockSource = {
     links?: CmsBlockLink[];
     eyebrow?: string | undefined;

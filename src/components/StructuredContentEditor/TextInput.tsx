@@ -8,7 +8,8 @@ export function TextInput({ field, value, onChange, label }: Props) {
             {label ?? field.label}
             {field.type !== "text"
                 ? <textarea value={value} rows={3} maxLength={100_000} onChange={event => onChange(event.target.value)} />
-                : <input value={value} maxLength={100_000} onChange={event => onChange(event.target.value)} />}
+                : <input value={value} maxLength={100_000} onChange={event => onChange(event.target.value)}
+                    placeholder={field.key === "className" ? "Optional, e.g. cmsblock-cta-contact" : undefined} />}
         </label>
     );
 }

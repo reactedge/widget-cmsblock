@@ -19,8 +19,8 @@ test("Both actual content structures match their declared fields", () => {
     assert.deepEqual(story.initialContent.image, {src: "/5409710.webp", alt: "Florist arranging fresh flowers at a wooden workbench"});
     assert.match(String(delivery.initialContent.content), /BS1.*City Centre/);
     assert.match(String(delivery.initialContent.content), /BS8.*Clifton/);
-    assert.deepEqual(delivery.initialContent.cta, [{label:"Check your postcode", href:"/contact"}]);
-    assert.deepEqual(story.initialContent.cta, {label:"Talk to a florist", href:"/contact"});
+    assert.deepEqual(delivery.initialContent.cta, [{label:"Check your postcode", href:"/contact", className:"cmsblock-cta-postcode"}]);
+    assert.deepEqual(story.initialContent.cta, {label:"Talk to a florist", href:"/contact", className:"cmsblock-cta-contact"});
     assert.ok(!matchesContent(delivery.fields, { ...delivery.initialContent, cta: [{ label: "Missing destination" }] }));
     assert.ok(!matchesContent(story.fields, { ...story.initialContent, unexpected: "value" }));
 });

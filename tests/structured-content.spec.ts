@@ -62,6 +62,27 @@ test("Allow content editors to edit, add and remove entries from a structured co
     await expect(page.getByLabel("Link destination 1")).toHaveValue("/delivery");
 });
 
+test("Allow editors to assign a separate CSS class to each call-to-action link and retain it through publication.", async ({ page }) => {
+    await page.goto("/?contract=florist-region");
+    await page.getByLabel("CSS class 1").fill("cmsblock-cta-local");
+    await button(page, "Add CTA link").click();
+    await page.getByLabel("Link text 2").fill("Order now");
+    await page.getByLabel("Link destination 2").fill("/order");
+    await page.getByLabel("CSS class 2").fill("cmsblock-cta-order");
+    await prepare(page);
+    const preview = page.locator('[aria-label="CMSBlock draft"]');
+    await expect(preview.getByRole("link", { name: "Order now" })).toHaveClass("cmsblock-cta-order");
+    await button(page, "Approve and publish").click();
+    await expect(live(page)).toBeVisible();
+    await page.reload();
+    await expect(live(page).getByRole("link", { name: "Check your postcode" })).toHaveClass("cmsblock-cta-local");
+    await expect(live(page).getByRole("link", { name: "Order now" })).toHaveClass("cmsblock-cta-order");
+    await button(page, "Edit").click();
+    await expect(page.getByLabel("CSS class 2")).toHaveValue("cmsblock-cta-order");
+    await page.goto("/?contract=florist-banner");
+    await expect(page.getByLabel("CSS class")).toHaveValue("cmsblock-cta-contact");
+});
+
 test("Review and publish a saved block manually without invoking AI.", async ({ page }) => {
     await page.goto("/");
     await title(page).fill("Updated heading");
@@ -94,16 +115,16 @@ test("Keep published HTML independent of unsaved changes and saved drafts across
     await content(page).fill("<p>Region only</p>");
     await prepare(page);
     await button(page, "Approve and publish").click();
-    await expect(live(page)).toHaveText("Region only");
+    await expect(live(page)).toContainText("Region only");
     await page.goto("/");
-    await expect(live(page)).toHaveText("Published banner");
+    await expect(live(page)).toContainText("Published banner");
     await button(page, "Edit").click();
     await expect(content(page)).toHaveValue("<p>Next banner</p>");
     await content(page).fill("Unsaved");
     await button(page, "Reset changes").click();
     await expect(content(page)).toHaveValue("<p>Next banner</p>");
     await page.goto("/?contract=florist-region");
-    await expect(live(page)).toHaveText("Region only");
+    await expect(live(page)).toContainText("Region only");
 });
 
 test("Remove unsafe markup from the review preview and published HTML.", async ({ page }) => {

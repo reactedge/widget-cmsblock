@@ -16,8 +16,9 @@ export type StructuredTemplate = {
 function matchesRow(fields: TextField[], row: unknown): row is StructuredRow {
     if (!row || typeof row !== "object" || Array.isArray(row)) return false;
     const values = row as Record<string, unknown>;
-    return Object.keys(values).length === fields.length &&
-        fields.every(field => Object.hasOwn(values, field.key) && typeof values[field.key] === "string" && (values[field.key] as string).length <= 100_000);
+    const expected = Object.hasOwn(values, "className") ? fields : fields.filter(field => field.key !== "className");
+    return Object.keys(values).length === expected.length &&
+        expected.every(({key}) => Object.hasOwn(values, key) && typeof values[key] === "string" && values[key].length <= 100_000);
 }
 
 export function matchesContent(fields: StructuredField[], content: unknown): content is StructuredContent {
@@ -45,7 +46,11 @@ type Presentation = {
 function linksFromCta(cta: StructuredContent["cta"] | undefined): CmsBlockLink[] {
     if (!cta || typeof cta === "string") return [];
     const rows = Array.isArray(cta) ? cta : [cta];
-    return rows.map(({label, href}) => ({label: label ?? "", href: href ?? ""}));
+    return rows.map(({label, href, className}) => ({
+        label: label ?? "",
+        href: href ?? "",
+        ...(className?.trim() ? {className} : {}),
+    }));
 }
 
 function imageFromFields(image: StructuredContent["image"] | undefined) {
