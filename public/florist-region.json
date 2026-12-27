@@ -1,0 +1,66 @@
+{
+  "data": {
+    "title": "Local delivery",
+    "structured": {
+      "blockId": "florist-region",
+      "templateId": "delivery",
+      "fields": [
+        {
+          "key": "eyebrow",
+          "label": "Eyebrow",
+          "type": "text"
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "key": "content",
+          "label": "Content (HTML)",
+          "type": "html"
+        },
+        {
+          "key": "cta",
+          "label": "CTA link",
+          "type": "collection",
+          "fields": [
+            {
+              "key": "label",
+              "label": "Link text",
+              "type": "text"
+            },
+            {
+              "key": "href",
+              "label": "Link destination",
+              "type": "text"
+            },
+            {
+              "key": "className",
+              "label": "CSS class",
+              "type": "text"
+            }
+          ]
+        }
+      ],
+      "initialContent": {
+        "eyebrow": "Local delivery",
+        "title": "Flowers within 24 hours",
+        "content": "<p>We deliver within 24 hours of order confirmation across these Bristol neighbourhoods.</p>\n<ul>\n<li><strong>BS1</strong> City Centre &amp; Harbourside</li>\n<li><strong>BS6</strong> Redland &amp; Cotham</li>\n<li><strong>BS7</strong> Bishopston &amp; Horfield</li>\n<li><strong>BS8</strong> Clifton &amp; Hotwells</li>\n</ul>",
+        "cta": [
+          {
+            "label": "Check your postcode",
+            "href": "/contact",
+            "className": "cmsblock-cta-postcode"
+          }
+        ]
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": ["cmsblockApi"]
+  }
+}

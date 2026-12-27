@@ -7,6 +7,7 @@ import {
 } from "../../Model/CmsBlock.ts";
 import type { CmsBlockLayoutId } from "../../Model/CmsBlockLayout.ts";
 import type { CmsBlockRecord } from "../../services/cmsblock/CmsBlockApi.ts";
+import { structuredDraft, type StructuredContent } from "../../Model/StructuredContent.ts";
 import { useSystemState } from "../../state/System/useSystemState.ts";
 
 export function useCmsBlockController(
@@ -21,14 +22,17 @@ export function useCmsBlockController(
         ...(found.image ? { image: found.image } : {}),
     });
 
-    const initialDraft = (): CmsBlockDraft => initialRecord
-        ? draftFromRecord(initialRecord)
-        : {
+    const {structured} = config.data;
+    const initialDraft = (): CmsBlockDraft => {
+        if (initialRecord) return draftFromRecord(initialRecord);
+        if (structured) return structuredDraft(structured.initialContent, config.data);
+        return {
             source: { ...config.data.source },
             templateId: config.data.templateId,
             layoutId: config.data.layoutId ?? legacyLayoutForTemplate(config.data.templateId),
             ...(config.data.image ? { image: config.data.image } : {}),
         };
+    };
 
     const [draft, setDraft] = useState<CmsBlockDraft>(initialDraft);
     const [savedDraft, setSavedDraft] = useState<CmsBlockDraft>(initialDraft);
@@ -69,8 +73,9 @@ export function useCmsBlockController(
 
     const changed = JSON.stringify(draft) !== JSON.stringify(savedDraft);
 
-    const updateContent = (content: string) => setDraft((current) => ({
-        ...current, source: { ...current.source, content },
+    const updateFields = (content: StructuredContent) => setDraft(current => structuredDraft(content, current));
+    const updateText = (field: "eyebrow" | "title" | "content", value: string) => setDraft((current) => ({
+        ...current, source: { ...current.source, [field]: value },
     }));
     const updateFormat = (format: CmsBlockDraft["source"]["format"]) => setDraft((current) => ({
         ...current, source: { ...current.source, format },
@@ -114,22 +119,19 @@ export function useCmsBlockController(
         }
         const next = await execute(() => cmsBlockApi.save(draft), "Source and template saved.");
         if (next) {
-            setSavedDraft({
-                source: next.source,
-                templateId: next.templateId,
-                layoutId: next.layoutId ?? legacyLayoutForTemplate(next.templateId),
-                ...(next.image ? { image: next.image } : {}),
-            });
+            const saved = draftFromRecord(next);
+            setSavedDraft(saved);
+            setDraft(current => current === draft ? saved : current);
             setMode("edit");
         }
     };
 
-    const generate = async () => {
+    const prepare = async (method: "manual" | "generate") => {
         if (changed) {
             setError("Save your changes before generating.");
             return;
         }
-        const next = await execute(() => cmsBlockApi.generate(), "Generated draft ready for review.");
+        const next = await execute(cmsBlockApi[method], "Draft ready for review.");
         if (next?.pending) setMode("review");
     };
 
@@ -148,8 +150,8 @@ export function useCmsBlockController(
     return {
         draft, record, setRecord, changed, busy, loading, error, message, mode, setMode,
         showSourcePreview, setShowSourcePreview,
-        updateContent, updateFormat, updateTemplate, updateLayout, updateImage,
-        reset, save, generate, approve, reject,
+        structured, updateFields, updateText, updateFormat, updateTemplate, updateLayout, updateImage,
+        reset, save, prepare, approve, reject,
     };
 }
 

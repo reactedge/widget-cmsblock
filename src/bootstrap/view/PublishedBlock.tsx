@@ -1,17 +1,24 @@
-import { isCmsBlockBootstrap } from "../../services/cmsblock/CmsBlockApi.ts";
+import { isCmsBlockBootstrap, type CmsBlockPublication } from "../../services/cmsblock/CmsBlockApi.ts";
 import { CmsBlockPublishedContent } from "../../components/CmsBlockPublishedContent.tsx";
 
-export function PublishedBlock({ bootstrap }: { bootstrap: unknown }) {
-    if (!isCmsBlockBootstrap(bootstrap)) return null;
-    const { record } = bootstrap;
-    const published = record?.published;
-    if (!record || !published) return null;
+function selectRevision(bootstrap: unknown, id: string) {
+    if (isCmsBlockBootstrap(bootstrap)) {
+        const record = bootstrap.record;
+        if (!record?.published || record.id !== id) return null;
+        return { templateId: record.templateId, layoutId: record.layoutId, ...record.published };
+    }
+    const publication = bootstrap as CmsBlockPublication | undefined;
+    return publication?.blockId === id ? publication.published : null;
+}
 
+export function PublishedBlock({ bootstrap, id }: { bootstrap: unknown; id: string }) {
+    const published = selectRevision(bootstrap, id);
+    if (published?.status !== "approved") return null;
     return (
         <CmsBlockPublishedContent
             revision={published}
-            templateId={record.templateId}
-            layoutId={published.layoutId ?? record.layoutId ?? "image-above"}
+            templateId={published.templateId ?? "editorial"}
+            layoutId={published.layoutId ?? "image-above"}
         />
     );
 }

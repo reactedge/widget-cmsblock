@@ -19,14 +19,15 @@ const LocalStateProvider = LocalSystemStateContext.Provider;
 export const SystemStateProvider: React.FC<SystemStateProviderProps> = ({
     children,
     config,
+    runtime,
 }) => {
     const cmsBlockApi = useMemo(() => {
         const api = config?.cmsblockApi?.api;
         if (!api) {
             throw new Error("CMSBlock API client cannot be created without an API endpoint.");
         }
-        return createCmsBlockApiClient(api);
-    }, [config?.cmsblockApi?.api]);
+        return createCmsBlockApiClient(api, runtime.blockId);
+    }, [config?.cmsblockApi?.api, runtime.blockId]);
 
     return (
         <LocalStateProvider value={{ cmsBlockApi }}>

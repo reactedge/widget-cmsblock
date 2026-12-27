@@ -1,3 +1,4 @@
+import { BlockIdSchema } from "./BlockId.ts";
 import { z } from "zod";
 
 export const SchemaRuntimeConfig = z.object({
@@ -10,6 +11,7 @@ export const SchemaRuntimeConfig = z.object({
         storeCode: z.string(),
         sku: z.string(),
         category: z.string().optional(),
+        blockId: BlockIdSchema.optional(),
     }),
 });
 

@@ -19,7 +19,8 @@ export default function WidgetWrapper({ contract, runtime, bootstrap }: Props) {
     const activity = useActivityContext();
     const [bootReady, setBootReady] = useState(false);
     const config = readWidgetConfig(contract, runtime, activity);
-    const initialData: CmsBlockBootstrap | undefined = isCmsBlockBootstrap(bootstrap)
+    const initialData: CmsBlockBootstrap | undefined = isCmsBlockBootstrap(bootstrap) &&
+        (bootstrap.record === null || bootstrap.record.id === config.runtime.blockId)
         ? bootstrap
         : undefined;
 
@@ -29,7 +30,7 @@ export default function WidgetWrapper({ contract, runtime, bootstrap }: Props) {
     }, []);
 
     return (
-        <SystemStateProvider config={config.integrations} runtime={config.runtime} activity={activity}>
+        <SystemStateProvider key={config.runtime.blockId} config={config.integrations} runtime={config.runtime} activity={activity}>
             {!bootReady
                 ? <SpinnerOverlay />
                 : <WidgetCmsblock config={config} bootstrap={initialData} />}

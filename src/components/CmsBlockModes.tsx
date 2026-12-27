@@ -1,3 +1,6 @@
+import {StructuredContentEditor} from './StructuredContentEditor.tsx';
+import {CmsBlockStylePicker} from './CmsBlockStylePicker.tsx';
+import {CmsBlockLayoutPicker} from './CmsBlockLayoutPicker.tsx';
 import {useState} from 'react';
 import {CmsBlockEditor} from './CmsBlockEditor.tsx';
 import {CmsBlockSourcePreview} from './CmsBlockSourcePreview.tsx';
@@ -33,7 +36,7 @@ export const CmsBlockFeedback = () => {
 
 const CmsBlockEditActions = () => {
     const cmsBlock = useCmsBlockControllerContext();
-    const {record, busy, changed, showSourcePreview, save, generate, reset, setShowSourcePreview} = cmsBlock;
+    const {record, busy, changed, showSourcePreview, save, prepare, reset, setShowSourcePreview} = cmsBlock;
     const saveDisabled = busy || (!changed && Boolean(record));
     const generateDisabled = busy || !record || changed;
     return (
@@ -41,7 +44,9 @@ const CmsBlockEditActions = () => {
             <button type="button" disabled={saveDisabled}
                 onClick={() => { void save(); }}>Save source</button>
             <button type="button" disabled={generateDisabled}
-                onClick={() => { void generate(); }}>Generate draft</button>
+                onClick={() => { void prepare('manual'); }}>Prepare manual draft</button>
+            <button type="button" disabled={generateDisabled}
+                onClick={() => { void prepare('generate'); }}>Generate draft with AI</button>
             <button type="button" disabled={busy || !changed}
                 onClick={reset}>Reset changes</button>
             <button type="button" disabled={busy} onClick={() =>
@@ -65,13 +70,18 @@ const CmsBlockEditPreviews = () => {
     );
 };
 
-export const CmsBlockEditMode = () => (
-    <>
-        <CmsBlockEditor />
-        <CmsBlockEditActions />
-        <CmsBlockEditPreviews />
-    </>
-);
+export const CmsBlockEditMode = () => {
+    const {structured} = useCmsBlockControllerContext();
+    return (
+        <>
+            {structured ? <StructuredContentEditor template={structured} /> : <CmsBlockEditor />}
+            <CmsBlockStylePicker />
+            <CmsBlockLayoutPicker />
+            <CmsBlockEditActions />
+            <CmsBlockEditPreviews />
+        </>
+    );
+};
 
 export const CmsBlockReviewMode = () => {
     const cmsBlock = useCmsBlockControllerContext();
@@ -80,7 +90,7 @@ export const CmsBlockReviewMode = () => {
     if (!record?.pending) return null;
     return (
         <>
-            <h2>Review generated revision {record.pending.revision}</h2>
+            <h2>Review revision {record.pending.revision}</h2>
             <CmsBlockRevisionEditor onDirtyChange={setUnsavedEdits} />
             <div className="cmsblock-editor__actions">
                 <button type="button" disabled={busy || unsavedEdits} onClick={() => { void approve(); }}>Approve and publish</button>
@@ -100,8 +110,8 @@ export const CmsBlockViewMode = () => {
             <h2>Published revision {published.revision}</h2>
             <CmsBlockPublishedContent
                 revision={published}
-                templateId={record?.templateId ?? "editorial"}
-                layoutId={published.layoutId ?? record?.layoutId ?? "image-above"}
+                templateId={record.templateId}
+                layoutId={record.layoutId ?? "image-above"}
             />
         </>
     );

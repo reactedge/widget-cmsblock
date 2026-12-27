@@ -1,3 +1,4 @@
+import { BlockIdSchema } from "./BlockId.ts";
 import { parseConfig, type SchemaWidgetConfig } from "./ConfigSchema.ts";
 import type { WidgetActivity } from "@reactedge/framework/activity";
 import {
@@ -5,7 +6,7 @@ import {
     type SchemaRuntimeConfig,
 } from "./ConfigSchemaRuntime.ts";
 
-export type RuntimeConfig = Readonly<SchemaRuntimeConfig["context"]>;
+export type RuntimeConfig = Readonly<SchemaRuntimeConfig["context"] & { blockId: string }>;
 export type CmsBlockApiIntegration = Readonly<SchemaRuntimeConfig["integrations"]["cmsblockApi"]>;
 export type ReactEdgeRuntimeConfig = SchemaRuntimeConfig;
 
@@ -44,13 +45,17 @@ export function readWidgetConfig(
     }
 }
 
+export function resolveBlockId(data: SchemaWidgetConfig["data"] | undefined, runtimeId?: string): string {
+    return BlockIdSchema.parse(data?.structured?.blockId ?? data?.blockId ?? runtimeId);
+}
+
 export function resolveConfig(
     widget: SchemaWidgetConfig,
     runtime: SchemaRuntimeConfig
 ): WidgetConfig {
     return Object.freeze({
         ...widget,
-        runtime: runtime.context,
+        runtime: { ...runtime.context, blockId: resolveBlockId(widget.data, runtime.context.blockId) },
         integrations: runtime.integrations,
     });
 }

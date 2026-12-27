@@ -1,7 +1,7 @@
 {
   "id": "cmsblock",
   "widget": "cmsblock",
-  "description": "Allow content editors to create, style, review and publish responsive website content blocks using AI-assisted generation and human approval.",
+  "description": "Edit, review and publish individual CMS blocks manually or with optional AI assistance.",
   "useCases": [
     "Display the editor title using the title and colour defined in the contract.",
     "Allow content editors to create or modify content using plain text or HTML.",
@@ -18,7 +18,14 @@
     "Allow content editors to approve and request publication of the reviewed draft.",
     "Allow content editors to reject a generated draft and return to editing.",
     "Display the published revision independently of subsequent draft changes.",
-    "Inform content editors when loading, saving, generating or publishing content fails."
+    "Inform content editors when loading, saving, generating or publishing content fails.",
+    "Show a single structured content editor with the fields defined by the selected contract.",
+    "Allow content editors to edit, add and remove entries from a structured content collection.",
+    "Allow editors to assign a separate CSS class to each call-to-action link and retain it through publication.",
+    "Review and publish a saved block manually without invoking AI.",
+    "Keep published HTML independent of unsaved changes and saved drafts across blocks and reloads.",
+    "Remove unsafe markup from the review preview and published HTML.",
+    "Allow hosts to configure a CMSBlock identifier so the existing API workflow addresses the selected block."
   ],
   "signals": {
     "consumes": [],

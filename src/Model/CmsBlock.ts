@@ -1,5 +1,8 @@
-/** Source is preserved exactly as authored; editing it does not execute HTML. */
+export type CmsBlockLink = {label: string; href: string; className?: string};
 export type CmsBlockSource = {
+    links?: CmsBlockLink[];
+    eyebrow?: string | undefined;
+    title?: string | undefined;
     format: 'text' | 'html';
     content: string;
 };

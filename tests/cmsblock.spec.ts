@@ -1,73 +1,14 @@
-import {expect, test, type Locator, type Route} from "@playwright/test";
-import type {CmsBlockRecord} from "../src/services/cmsblock/CmsBlockApi.ts";
+import {expect, test, type Locator} from "@playwright/test";
+import {BlockService} from "./BlockService.ts";
 
 const contract = {
-    data: {title: "News editor", templateId: "editorial", source: {format: "text", content: "Opening hours"}},
+    data: {blockId: "news_7", title: "News editor", templateId: "editorial", source: {format: "text", content: "Opening hours"}},
     settings: {colour: "#285078"},
     integration: {requires: ["cmsblockApi"]},
 };
 const image = {src: "https://images.example.test/garden.svg", alt: "Garden entrance"};
 const copy = "Our gardens open on Saturday.";
 const reviewed = "<p>Open Saturday from 10 am.</p>";
-
-function generateHtml(record: CmsBlockRecord) {
-    const media = record.image
-        ? '<img class="cmsblock-media" src="' + record.image.src + '" alt="' + record.image.alt + '">'
-        : "";
-    return '<div class="cmsblock-content">' + media +
-        '<p class="cmsblock-copy">Draft: ' + record.source.content + '</p></div>';
-}
-
-class BlockService {
-    record: CmsBlockRecord | null = null;
-    fail = "";
-    calls: string[] = [];
-
-    async respond(route: Route) {
-        const request = route.request();
-        const path = new URL(request.url()).pathname.split("/cmsblock/blocks/demo")[1];
-        const action = path ? request.method() + " " + path : request.method();
-        this.calls.push(action);
-        if (this.fail === action) {
-            return route.fulfill({status: 503, json: {error: "Unavailable: " + action}});
-        }
-        if (action === "GET" && !this.record) return route.fulfill({status: 404});
-        if (action === "PUT") {
-            this.record = {
-                id: "demo", revision: 0, pending: null, published: null,
-                ...this.record, ...request.postDataJSON(),
-            };
-        } else if (action !== "GET") {
-            this.revise(action, route);
-        }
-        await route.fulfill({json: this.record});
-    }
-
-    private revise(action: string, route: Route) {
-        const record = this.record;
-        if (!record) throw new Error("Expected a saved source");
-        if (action === "POST /generate") {
-            record.pending = {
-                status: "inreview", revision: ++record.revision, html: generateHtml(record),
-                css: "", layoutId: record.layoutId,
-            };
-            return;
-        }
-        if (!record.pending) throw new Error("Expected a pending revision");
-        if (action === "PUT /pending") {
-            const update = route.request().postDataJSON();
-            expect(update.revision).toBe(record.pending.revision);
-            record.pending.html = update.html;
-            return;
-        }
-        if (action === "POST /approve") {
-            record.published = {...record.pending, status: "approved"};
-        } else {
-            expect(action).toBe("POST /reject");
-        }
-        record.pending = null;
-    }
-}
 
 let service: BlockService;
 let widget: Locator;
@@ -76,13 +17,13 @@ let html: Locator;
 let preview: Locator;
 
 test.beforeEach(async ({page}) => {
-    service = new BlockService();
+    service = new BlockService(contract.data.blockId);
     await page.route("**/default.json", route => route.fulfill({json: contract}));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({json: {
         integrations: {cmsblockApi: {api: new URL(route.request().url()).origin}},
-        context: {storeCode: "test", sku: "demo"},
+        context: {storeCode: "test", sku: "ABC"},
     }}));
-    await page.route("**/cmsblock/blocks/demo**", route => service.respond(route));
+    await page.route(`**/cmsblock/blocks/${service.id}**`, route => service.respond(route));
     await page.route(image.src, route => route.fulfill({
         contentType: "image/svg+xml",
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80"/>',
@@ -90,8 +31,8 @@ test.beforeEach(async ({page}) => {
     await page.goto("/?reactedge_debug=eager");
     widget = page.locator("cmsblock-widget");
     source = widget.getByLabel("Source content");
-    html = widget.getByLabel("Generated HTML");
-    preview = widget.locator('[aria-label="Generated CMSBlock draft"]');
+    html = widget.getByLabel("Draft HTML");
+    preview = widget.locator('[aria-label="CMSBlock draft"]');
     await expect(widget).toBeVisible();
     await expect(source).toBeVisible();
 });
@@ -114,12 +55,12 @@ async function configure() {
 
 async function save() {
     await button("Save source").click();
-    await expect(button("Generate draft")).toBeEnabled();
+    await expect(button("Generate draft with AI")).toBeEnabled();
 }
 
 async function generate() {
     await save();
-    await button("Generate draft").click();
+    await button("Generate draft with AI").click();
     await expect(html).toBeVisible();
 }
 
@@ -143,7 +84,7 @@ test("Allow content editors to create or modify content using plain text or HTML
         await widget.getByLabel("Content format").selectOption(format);
         await source.fill(content);
         await save();
-        expect(service.record?.source).toEqual({format, content});
+        expect(service.record?.source).toMatchObject({format, content});
     }
 });
 
@@ -219,7 +160,7 @@ test("Allow content editors to discard unsaved changes and restore the previousl
 });
 
 test("Prevent draft generation until the source content and presentation preferences have been saved.", async () => {
-    const generateDraft = button("Generate draft");
+    const generateDraft = button("Generate draft with AI");
     await expect(generateDraft).toBeDisabled();
     await save();
     await source.fill(copy);
@@ -311,10 +252,10 @@ test("Inform content editors when loading, saving, generating or publishing cont
     await expect(alert).toHaveText("Unavailable: PUT");
     service.fail = "POST /generate";
     await save();
-    await button("Generate draft").click();
+    await button("Generate draft with AI").click();
     await expect(alert).toHaveText("Unavailable: POST /generate");
     service.fail = "POST /approve";
-    await button("Generate draft").click();
+    await button("Generate draft with AI").click();
     await button("Approve and publish").click();
     await expect(alert).toHaveText("Unavailable: POST /approve");
     await expect(html).toBeVisible();

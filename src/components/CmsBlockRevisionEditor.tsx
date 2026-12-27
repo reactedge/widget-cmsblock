@@ -12,13 +12,13 @@ export function CmsBlockRevisionEditor({ onDirtyChange }: Props) {
 
     return (
         <div className="cmsblock-editor__revision">
-            <label className="cmsblock-editor__revision-html">Generated HTML
-                <textarea aria-label="Generated HTML" value={draft.html} rows={13}
+            <label className="cmsblock-editor__revision-html">Draft HTML
+                <textarea aria-label="Draft HTML" value={draft.html} rows={13}
                     onChange={event => draft.setHtml(event.target.value)} />
             </label>
             <h3>Live preview</h3>
             <CmsBlockRenderedPreview
-                title="Generated CMSBlock draft"
+                title="CMSBlock draft"
                 revision={{ ...pending, html: draft.html }}
                 templateId={cmsBlock.draft.templateId}
                 layoutId={cmsBlock.draft.layoutId}
