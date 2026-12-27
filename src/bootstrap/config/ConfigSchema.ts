@@ -26,14 +26,8 @@ export const WidgetConfigSchema = z.object({
     data: WidgetDataSchema,
     settings: WidgetSettingsSchema,
     integration: z.object({
-        requires: z.array(z.literal("cmsblockApi")).max(1),
+        requires: z.array(z.literal("cmsblockApi")).length(1),
     }),
-}).superRefine((config, ctx) => {
-    const expected = config.data.structured ? 0 : 1;
-    if (config.integration.requires.length !== expected) {
-        ctx.addIssue({ code: "custom", path: ["integration", "requires"],
-            message: "Structured experiments require no API; legacy CMSBlock requires cmsblockApi." });
-    }
 });
 
 export type SchemaWidgetConfig =

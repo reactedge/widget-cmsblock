@@ -8,15 +8,16 @@
     import { mount } from "./api/runtime-widget.tsx";
     import { ResourceLoader } from "@reactedge/framework/contract";
 
+    import { localContract } from "./src/bootstrap/config/localContract.ts";
+
     const loader = new ResourceLoader();
     const element = document.querySelector("cmsblock-widget");
     if (!element) throw new Error("cmsblock-widget element not found");
 
-    const selected = new URLSearchParams(location.search).get("contract");
-    const contract = await loader.loadContract(selected === "region" ? "region.json" : "default.json");
-    const runtime = contract.integration?.requires?.includes("cmsblockApi")
-        ? await loader.loadRuntime()
-        : undefined;
+    const selected = localContract(new URLSearchParams(location.search).get("contract"));
+    const contract = typeof selected === "string" ? await loader.loadContract(selected) : selected;
+    const runtime = await loader.loadRuntime();
+    if (typeof selected !== "string") runtime.context.blockId = "demo";
     requestAnimationFrame(() => mount(element, contract, undefined, runtime));
 </script>
 

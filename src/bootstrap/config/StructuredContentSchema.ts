@@ -13,7 +13,7 @@ const field = z.union([textField, collectionField, objectField]);
 const row = z.record(key, z.string().max(100_000));
 
 export const StructuredContentSchema = z.strictObject({
-    blockId: key,
+    blockId: z.enum(["florist-banner", "florist-region"]),
     templateId: key,
     fields: z.array(field).min(1).max(50),
     initialContent: z.record(key, z.union([z.string().max(100_000), row, z.array(row).max(100)])),

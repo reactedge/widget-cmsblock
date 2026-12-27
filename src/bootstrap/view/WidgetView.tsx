@@ -1,5 +1,7 @@
 import { PublishedBlock } from "./PublishedBlock.tsx";
-import { isStructuredContract, readPreviewConfig } from "../config/Config.ts";
+import { structuredDraft } from "../../Model/StructuredContent.ts";
+import { StructuredPreview } from "./StructuredPreview.tsx";
+import { readPreviewConfig, readWidgetConfig } from "../config/Config.ts";
 
 type Props = {
     contract?: unknown;
@@ -8,19 +10,15 @@ type Props = {
 };
 
 export const WidgetView = ({ contract, runtime, bootstrapData }: Props) => {
-    if (runtime !== undefined || bootstrapData !== undefined) {
-        if (isStructuredContract(contract)) return null;
-        return <PublishedBlock bootstrap={bootstrapData} />;
-    }
-
     const { data } = readPreviewConfig(contract);
+    if (runtime !== undefined || bootstrapData !== undefined) {
+        const id = runtime === undefined
+            ? data.structured?.blockId
+            : readWidgetConfig(contract, runtime).runtime.blockId;
+        return <PublishedBlock bootstrap={bootstrapData} id={id ?? "demo"} />;
+    }
     if (data.structured) {
-        return (
-            <article>
-                <h2>{data.title}</h2>
-                <pre>{JSON.stringify(data.structured.initialContent, null, 2)}</pre>
-            </article>
-        );
+        return <StructuredPreview draft={structuredDraft(data.structured.initialContent, data)} />;
     }
     return (
         <article>

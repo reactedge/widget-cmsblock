@@ -1,3 +1,4 @@
+import type { Publications } from "../view/PublishedBlock.tsx";
 import { renderToString } from "react-dom/server";
 import type { ReactEdgeRuntimeConfig } from "../config/Config.ts";
 import type { CmsBlockBootstrap } from "../../services/cmsblock/CmsBlockApi.ts";
@@ -7,7 +8,7 @@ import { WidgetComponent } from "./WidgetComponent.tsx";
 export const renderHtml = (
     contract: unknown,
     runtime?: ReactEdgeRuntimeConfig,
-    bootstrap?: CmsBlockBootstrap
+    bootstrap?: CmsBlockBootstrap | Publications
 ): string => renderToString(
     <WidgetComponent contract={contract} runtime={runtime} bootstrap={bootstrap} />
 );

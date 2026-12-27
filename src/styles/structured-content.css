@@ -8,6 +8,3 @@
     justify-self: start; padding: .5rem .75rem; border: 1px solid #94a3b8;
     border-radius: 6px; background: #f8fafc; color: inherit; font: inherit;
 }
-.structured-content .cmsblock-editor__actions { margin-top: 1rem; }
-.structured-content .cmsblock-editor__preview { margin-top: 1rem; }
-.structured-content pre { overflow-wrap: anywhere; white-space: pre-wrap; }

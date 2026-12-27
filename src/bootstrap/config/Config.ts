@@ -50,13 +50,9 @@ export function resolveConfig(
 ): WidgetConfig {
     return Object.freeze({
         ...widget,
-        runtime: runtime.context,
+        runtime: widget.data.structured
+            ? { ...runtime.context, blockId: widget.data.structured.blockId }
+            : runtime.context,
         integrations: runtime.integrations,
     });
-}
-
-/** Structured content is an opt-in, contract-only local experiment. */
-export function isStructuredContract(contract: unknown): boolean {
-    return typeof contract === "object" && contract !== null && "data" in contract &&
-        typeof contract.data === "object" && contract.data !== null && "structured" in contract.data;
 }

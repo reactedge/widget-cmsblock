@@ -1,3 +1,5 @@
+import type { CmsBlockDraft, CmsBlockLink } from "./CmsBlock.ts";
+
 export type TextField = { key: string; label: string; type: "text" | "textarea" | "html" };
 export type CollectionField = { key: string; label: string; type: "collection"; fields: TextField[] };
 export type ObjectField = { key: string; label: string; type: "object"; fields: TextField[] };
@@ -31,10 +33,51 @@ export function matchesContent(fields: StructuredField[], content: unknown): con
     });
 }
 
-export function sameContent(left: StructuredContent, right: StructuredContent): boolean {
-    return JSON.stringify(left) === JSON.stringify(right);
-}
-
 export function emptyRow(fields: TextField[]): StructuredRow {
     return Object.fromEntries(fields.map(field => [field.key, ""]));
+}
+
+type Presentation = {
+    templateId: CmsBlockDraft["templateId"];
+    layoutId?: CmsBlockDraft["layoutId"] | undefined;
+};
+
+function linksFromCta(cta: StructuredContent["cta"] | undefined): CmsBlockLink[] {
+    if (!cta || typeof cta === "string") return [];
+    const rows = Array.isArray(cta) ? cta : [cta];
+    return rows.map(({label, href}) => ({label: label ?? "", href: href ?? ""}));
+}
+
+function imageFromFields(image: StructuredContent["image"] | undefined) {
+    if (typeof image !== "object" || Array.isArray(image)) return undefined;
+    return {src: image.src ?? "", alt: image.alt ?? ""};
+}
+
+export function structuredDraft(content: StructuredContent, presentation: Presentation): CmsBlockDraft {
+    const { cta, eyebrow, title } = content;
+    const media = imageFromFields(content.image);
+    return {
+        source: {
+            format: "html",
+            eyebrow: typeof eyebrow === "string" ? eyebrow : "",
+            title: typeof title === "string" ? title : "",
+            content: typeof content.content === "string" ? content.content : "",
+            links: linksFromCta(cta),
+        },
+        templateId: presentation.templateId,
+        layoutId: presentation.layoutId ?? (media ? "image-left" : "image-above"),
+        ...(media ? {image: media} : {}),
+    };
+}
+
+export function structuredFields(draft: CmsBlockDraft, template: StructuredTemplate): StructuredContent {
+    const {eyebrow, title, content, links = []} = draft.source;
+    const collection = template.fields.some(field => field.key === "cta" && field.type === "collection");
+    return {
+        eyebrow: eyebrow ?? "",
+        title: title ?? "",
+        content,
+        ...(template.initialContent.image ? {image: draft.image ?? {src: "", alt: ""}} : {}),
+        cta: collection ? links : links[0] ?? {label: "", href: ""},
+    };
 }

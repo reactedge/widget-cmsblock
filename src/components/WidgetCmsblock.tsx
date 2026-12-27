@@ -27,7 +27,7 @@ export const WidgetCmsblock = ({ config, bootstrap }: Props) => {
                         <h2 data-cmsblock-title style={{ color: config.settings.colour }}>
                             {config.data.title}
                         </h2>
-                        <p>Author, generate, review and publish a responsive content block.</p>
+                        <p>Editing {config.runtime.blockId ?? "demo"}. Save the source and prepare a manual draft, or request AI assistance.</p>
                     </header>
                 )}
                 <CmsBlockModeNavigation />

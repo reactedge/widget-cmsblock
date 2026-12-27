@@ -55,6 +55,6 @@
     "colour": "#1f2937"
   },
   "integration": {
-    "requires": []
+    "requires": ["cmsblockApi"]
   }
 }

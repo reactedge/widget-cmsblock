@@ -1,7 +1,7 @@
 {
   "id": "cmsblock",
   "widget": "cmsblock",
-  "description": "Allow content editors to edit, review and publish website content blocks, including AI-assisted generation and host-defined structured content.",
+  "description": "Edit, review and publish individual CMS blocks manually or with optional AI assistance.",
   "useCases": [
     "Display the editor title using the title and colour defined in the contract.",
     "Allow content editors to create or modify content using plain text or HTML.",
@@ -21,9 +21,9 @@
     "Inform content editors when loading, saving, generating or publishing content fails.",
     "Show a single structured content editor with the fields defined by the selected contract.",
     "Allow content editors to edit, add and remove entries from a structured content collection.",
-    "Allow content editors to save, review, discard unsaved changes and publish structured content without generation.",
-    "Keep saved drafts and published structured revisions independent for each block across browser reloads.",
-    "Inform content editors when browser-local structured content cannot be loaded or saved.",
+    "Review and publish a saved block manually without invoking AI.",
+    "Keep published HTML independent of unsaved changes and saved drafts across blocks and reloads.",
+    "Remove unsafe markup from the review preview and published HTML.",
     "Allow hosts to configure a CMSBlock identifier so the existing API workflow addresses the selected block."
   ],
   "signals": {

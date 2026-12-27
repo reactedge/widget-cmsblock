@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
-import { renderHtml } from "../src/bootstrap/ssr/render.tsx";
+import { buildBootstrap, renderHtml } from "../src/bootstrap/ssr/render.tsx";
 import type { CmsBlockRecord } from "../src/services/cmsblock/CmsBlockApi.ts";
 
 const contract = {
@@ -75,17 +75,20 @@ test("hosted SSR suppresses drafts until a published revision is available", () 
     assert.doesNotMatch(published, /News|Draft|Pending/);
 });
 
-test("Structured contracts accept different host-defined fields without an API declaration", () => {
+test("Banner and region use the CMS service and render contract previews as HTML", () => {
     for (const name of ["default", "region"]) {
         const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
         const preview = readPreviewConfig(input);
         assert.ok(preview.data.structured);
-        assert.deepEqual(preview.integration.requires, []);
+        assert.deepEqual(preview.integration.requires, ["cmsblockApi"]);
+        assert.equal(readWidgetConfig(input, runtime).runtime.blockId, preview.data.structured.blockId);
         const html = renderHtml(input);
-        assert.match(html, /<pre>/);
+        assert.match(html, /<h2>(Your local Bristol florist|Flowers within 24 hours)<\/h2>/);
+        assert.match(html, /<a href="\/contact">/);
+        assert.doesNotMatch(html, /<pre>|initialContent/);
         assert.doesNotMatch(html, /<button|<textarea|<input/);
-        assert.doesNotMatch(renderHtml(input, runtime), /<pre>|News|Draft/);
-        assert.throws(() => readPreviewConfig({ ...input, integration: { requires: ["cmsblockApi"] } }));
+        assert.doesNotMatch(renderHtml(input, runtime), /<article|<pre>/);
+        assert.throws(() => readPreviewConfig({ ...input, integration: { requires: [] } }));
         const invalid = { ...input, data: { ...input.data, structured: { ...input.data.structured, initialContent: {} } } };
         assert.throws(() => readPreviewConfig(invalid));
     }
@@ -95,4 +98,36 @@ test("Configured block identifiers are preserved and unsafe values are rejected"
     const named = readWidgetConfig(contract, { ...runtime, context: { ...context, blockId: "florist-banner" } });
     assert.equal(named.runtime.blockId, "florist-banner");
     assert.throws(() => readWidgetConfig(contract, { ...runtime, context: { ...context, blockId: "../other" } }));
+});
+
+test("SSR fetches published HTML and selects only the contract's approved revision", async () => {
+    const original = globalThis.fetch;
+    const calls: string[] = [];
+    globalThis.fetch = async url => {
+        const path = new URL(String(url)).pathname;
+        calls.push(path);
+        assert.match(path, /\/published$/);
+        const id = path.split("/").at(-2);
+        return Response.json({
+            html: `<p onclick="bad()">Approved ${id}</p><script>bad()</script>`,
+            status: "approved", revision: 1, templateId: "feature", layoutId: "image-right",
+        });
+    };
+    try {
+        const all = await buildBootstrap(runtime);
+        for (const name of ["default", "region"]) {
+            const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
+            const id = input.data.structured.blockId;
+            const html = renderHtml(input, runtime, all);
+            assert.ok(html.includes(`<p>Approved ${id}</p>`));
+            assert.match(html, /cmsblock-layout--image-right/);
+            assert.doesNotMatch(html, /<pre>|onclick|script|<button|Approved demo/);
+            calls.length = 0;
+            const selected = await buildBootstrap(runtime, input);
+            assert.deepEqual(calls, [`/api/cmsblock/blocks/${id}/published`]);
+            assert.equal(renderHtml(input, runtime, selected), html);
+            const pending = { ...selected.publishedById[id]!, status: "inreview" as const };
+            assert.doesNotMatch(renderHtml(input, runtime, {publishedById: {[id]: pending}}), /Approved/);
+        }
+    } finally { globalThis.fetch = original; }
 });

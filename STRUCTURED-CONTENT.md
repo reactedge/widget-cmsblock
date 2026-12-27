@@ -1,51 +1,46 @@
-# Structured content experiment
+# CMS Block publishing
 
-Run the development server from the ReactEdge platform checkout.
+Start the CMS Block API and the widget from the platform root in separate terminals.
 
 ```sh
+npm --prefix widgets-api/cmsblock start
 npm --prefix widgets/cmsblock run dev
 ```
 
-Open the Vite URL to edit the banner. Append `?contract=region` to edit the region.
+The local runtime points at the CMS Block API on port 4191. Open a single block
+on the widget dev server, normally http://localhost:5173.
 
-| Local URL path | Contract | Block ID |
-| --- | --- | --- |
-| `/` or `/?contract=banner` | `public/default.json` | `florist-banner` |
-| `/?contract=region` | `public/region.json` | `florist-region` |
+| Block ID | Source | Editor | Published SSR |
+| --- | --- | --- | --- |
+| `florist-banner` | `public/default.json` | `/` or `/?contract=banner` | `/ssr` |
+| `florist-region` | `public/region.json` | `/?contract=region` | `/ssr?contract=region` |
+| `demo` | Original editor defaults | `/?contract=demo` | `/ssr?contract=demo` |
 
-Save your draft before navigating to the other contract. Each page loads one
-widget instance. Unrecognised contract names fall back to the banner.
-Both supplied contracts use browser storage. The development page loads runtime
-configuration only for contracts that list `cmsblockApi` in `integration.requires`.
+The contract's structured block ID takes precedence over the runtime context.
+For the original editor the runtime context selects the block, defaulting to
+`demo`. Each contract supplies initial content only until the first API save.
+The banner image path must resolve on the host or be replaced with an HTTPS URL.
+The region supports a collection of links.
 
-The contracts are based on the florist case study's Story.tsx and Information.tsx front card.
-CMSBlock only reads field descriptors and content. Text, multiline fields and
-HTML source, grouped objects and collections are supported. The banner has an
-image object, eyebrow, title, HTML content and one CTA link; the region has an
-eyebrow, title, HTML content and a collection of CTA links. No HTML is generated or executed and no image is
-fetched. The published JSON is the boundary for a future host component.
+1. Choose **Edit**, change the fields and select **Save source**.
+2. Select **Prepare manual draft** for a review without AI. **Generate draft with AI**
+   explicitly requests the configured generator.
+3. Review the rendered HTML. Save any manual HTML changes with **Save HTML**.
+4. Choose **Approve and publish** to update **View** and the published SSR URL.
+   **Reject draft** returns to the editor and preserves the last publication.
 
-Each template has fields, initialContent, blockId and templateId. The block IDs
-are florist-banner and florist-region. The ID identifies its local draft/published record.
-The changed experimental contracts use a new local storage namespace; prior local
-drafts are not migrated. The original content is revision
-0. Save persists a draft; publish copies a saved draft into a new revision.
-Discard restores the saved draft. No generation or API request is made by the
-structured editor.
+The dev server's `/ssr` route uses the widget's real server renderer and requests
+only the selected block's published revision. Before approval the page is empty.
+Reload it after publication. A subsequent source save or pending review leaves
+that page unchanged. A contract-only package preview shows the initial fields
+as HTML without making an API request.
 
-This is a browser-local contract experiment, not a production CMS. Content
-is not shared across browsers or devices, and clearing site data resets the
-experiment. Concurrent editors are not coordinated. The existing CMS API
-uses a configurable runtime context.blockId (default demo) when paired with the
-API identifier refactoring. The legacy API publishes HTML/CSS; it cannot yet
-persist the new structured JSON records, and it has no authentication. Do not
-expose it publicly. A future adapter must provide authenticated server storage
-and validate content against the host's schema; hosts must validate image and
-link URLs before rendering. The florist application and RegionMap are untouched.
-The delivery fixture contains editorial front-card information and its existing
-contact CTA. The View map/View list control and all map behavior remain host-owned.
+The API stores each block in its own file. Data from the previous browser-only
+experiment stays in that browser and is not imported. Use the service locally
+or behind authenticated access.
 
-Checks:
-- `npm run build` and `npm run test:package` in the widget.
-- `TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx --test tests/config.test.ts tests/structured-content.test.ts`
-- `mise run widget-test -- cmsblock` from the platform root.
+## Checks
+
+- Run `npm run build` and `npm run test:package` in the widget.
+- Run `TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx --test tests/*.test.ts` in the widget.
+- Run `mise run widget-test -- cmsblock` from the platform root.

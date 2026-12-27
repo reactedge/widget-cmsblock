@@ -37,6 +37,7 @@ export function useCmsBlockRevisionDraft({ controller, pending, onDirtyChange }:
                 revision: pending.revision,
             });
             if (!updated?.pending) throw new Error("Pending revision was not returned.");
+            setHtml(updated.pending.html);
             controller.setRecord(updated);
             setMessage("Manual HTML changes saved to pending revision.");
         } catch (cause) {

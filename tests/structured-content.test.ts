@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { matchesContent, type StructuredTemplate } from "../src/Model/StructuredContent.ts";
-import { loadStructuredRecord, saveStructuredRecord, storageKey } from "../src/services/cmsblock/StructuredContentStorage.ts";
+
 
 function fixture(name: string): StructuredTemplate {
     return JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8")).data.structured;
@@ -23,23 +23,6 @@ test("Both actual content structures match their declared fields", () => {
     assert.deepEqual(story.initialContent.cta, {label:"Talk to a florist", href:"/contact"});
     assert.ok(!matchesContent(delivery.fields, { ...delivery.initialContent, cta: [{ label: "Missing destination" }] }));
     assert.ok(!matchesContent(story.fields, { ...story.initialContent, unexpected: "value" }));
-});
-
-test("Draft and published snapshots stay independent across blocks", () => {
-    const data = new Map<string, string>();
-    const storage = { getItem: (key: string) => data.get(key) ?? null,
-        setItem: (key: string, value: string) => { data.set(key, value); } };
-    const initial = loadStructuredRecord(storage, story);
-    const draft = { ...initial.draft, title: "Changed" };
-    saveStructuredRecord(storage, story, { ...initial, draft });
-    assert.equal(loadStructuredRecord(storage, story).draft.title, "Changed");
-    assert.equal(loadStructuredRecord(storage, story).published.content.title, "Your local Bristol florist");
-    saveStructuredRecord(storage, story, { draft, published: { revision: 1, content: draft } });
-    assert.equal(loadStructuredRecord(storage, story).published.content.title, "Changed");
-    assert.equal(loadStructuredRecord(storage, delivery).published.revision, 0);
-    assert.equal(loadStructuredRecord(storage, delivery).draft.title, "Flowers within 24 hours");
-    data.set(storageKey(story), "invalid");
-    assert.throws(() => loadStructuredRecord(storage, story));
 });
 
 test("The existing API client uses the selected block ID and preserves the demo default", async () => {

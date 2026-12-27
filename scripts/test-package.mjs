@@ -6,17 +6,17 @@ import { checkNpmPackage } from "../../../packages/widget-build/shared-resources
 import { WidgetComponent } from "../dist/npm/ssr.js";
 
 const id = checkNpmPackage({ css: true });
-for (const [file, title] of [["default", "Our story"], ["region", "Local delivery"]]) {
+for (const [file, title] of [["default", "Your local Bristol florist"], ["region", "Flowers within 24 hours"]]) {
     const contract = JSON.parse(readFileSync(`public/${file}.json`, "utf8"));
     const html = renderToStaticMarkup(createElement(WidgetComponent, { contract }));
     assert.ok(html.includes(`reactedge-${id}`));
     assert.ok(html.includes(`<h2>${title}</h2>`));
-    assert.doesNotMatch(html, /<button|<textarea|<input/);
+    assert.doesNotMatch(html, /<pre>|<button|<textarea|<input/);
 }
 
-const runtime = {};
+const runtime = JSON.parse(readFileSync("public/reactedge-runtime.json", "utf8"));
 const bootstrap = { record: {
-    templateId: "editorial",
+    id: "demo", templateId: "editorial",
     layoutId: "image-above",
     published: { html: "<p>Open Saturday</p>", css: "", revision: 1, status: "approved" },
 } };

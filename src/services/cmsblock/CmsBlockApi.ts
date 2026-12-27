@@ -5,6 +5,7 @@ export interface CmsBlockRevision {
     css: string;
     revision: number;
     status: "inreview" | "approved";
+    templateId?: CmsBlockDraft["templateId"];
     layoutId?: CmsBlockDraft["layoutId"];
 }
 
@@ -28,21 +29,45 @@ export interface CmsBlockPendingUpdate {
 export interface CmsBlockApiClient {
     get(): Promise<CmsBlockRecord | null>;
     save(draft: CmsBlockDraft): Promise<CmsBlockRecord | null>;
+    published(): Promise<CmsBlockRevision | null>;
+    manual(): Promise<CmsBlockRecord | null>;
     generate(): Promise<CmsBlockRecord | null>;
     updatePending(input: CmsBlockPendingUpdate): Promise<CmsBlockRecord | null>;
     approve(): Promise<CmsBlockRecord | null>;
     reject(): Promise<CmsBlockRecord | null>;
 }
 
-export function createCmsBlockApiClient(apiUrl: string, blockId = "demo"): CmsBlockApiClient {
-    if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(blockId)) throw new Error("Invalid CMSBlock identifier.");
-    const base = apiUrl.replace(/\/+$/, "") + "/cmsblock/blocks/" + encodeURIComponent(blockId);
+async function readResponse(response: Response): Promise<unknown> {
+    let data: unknown;
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("CMSBlock service returned an invalid JSON response.");
+    }
 
-    async function request(
+    if (!response.ok) {
+        const message =
+            typeof data === "object" &&
+            data !== null &&
+            "error" in data &&
+            typeof data.error === "string"
+                ? data.error
+                : "CMSBlock service request failed.";
+        throw new Error(message);
+    }
+
+    return data;
+}
+
+export function createCmsBlockApiClient(apiUrl: string, id = "demo"): CmsBlockApiClient {
+    if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)) throw new Error("Invalid CMSBlock identifier.");
+    const base = apiUrl.replace(/\/+$/, "") + `/cmsblock/blocks/${id}`;
+
+    async function send(
         path: string,
         method: "GET" | "PUT" | "POST",
         body?: CmsBlockDraft | CmsBlockPendingUpdate
-    ): Promise<CmsBlockRecord | null> {
+    ): Promise<unknown> {
         let response: Response;
         try {
             response = await fetch(base + path, {
@@ -63,31 +88,19 @@ export function createCmsBlockApiClient(apiUrl: string, blockId = "demo"): CmsBl
 
         if (response.status === 404 && method === "GET") return null;
 
-        let data: unknown;
-        try {
-            data = await response.json();
-        } catch {
-            throw new Error("CMSBlock service returned an invalid JSON response.");
-        }
+        return readResponse(response);
+    }
 
-        if (!response.ok) {
-            const message =
-                typeof data === "object" &&
-                data !== null &&
-                "error" in data &&
-                typeof data.error === "string"
-                    ? data.error
-                    : "CMSBlock service request failed.";
-            throw new Error(message);
-        }
-
-        if (!data || typeof data !== "object" || !("id" in data) || data.id !== blockId) {
-            throw new Error("CMSBlock service returned a record for another identifier.");
-        }
-        return data as CmsBlockRecord;
+    async function request(...args: Parameters<typeof send>) {
+        const record = await send(...args) as CmsBlockRecord | null;
+        if (!record) return null;
+        if (record.id !== id) throw new Error("CMSBlock service returned a record for another identifier.");
+        return record;
     }
 
     return {
+        published: async () => await send("/published", "GET") as CmsBlockRevision | null,
+        manual: () => request("/manual", "POST"),
         get: () => request("", "GET"),
         save: (draft) => request("", "PUT", draft),
         generate: () => request("/generate", "POST"),
