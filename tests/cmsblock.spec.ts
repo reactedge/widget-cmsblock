@@ -1,5 +1,6 @@
 import {expect, test, type Locator} from "@playwright/test";
 import {BlockService} from "./BlockService.ts";
+import {isContractRequest} from "./contracts.ts";
 
 const contract = {
     data: {blockId: "news_7", title: "News editor", templateId: "editorial", source: {format: "text", content: "Opening hours"}},
@@ -18,7 +19,7 @@ let preview: Locator;
 
 test.beforeEach(async ({page}) => {
     service = new BlockService(contract.data.blockId);
-    await page.route("**/default.json", route => route.fulfill({json: contract}));
+    await page.route(isContractRequest, route => route.fulfill({json: contract}));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({json: {
         integrations: {cmsblockApi: {api: new URL(route.request().url()).origin}},
         context: {storeCode: "test", sku: "ABC"},
