@@ -6,7 +6,7 @@
   "scripts": {
     "build:package": "node ../../packages/widget-build/shared-resources/widget-preset/packageWidget.mjs",
     "test:package": "npm run build:package && node scripts/test-package.mjs",
-    "dev": "vite",
+    "dev": "vite --config vite.preview.config.ts",
     "build": "tsc -b && vite build",
     "build:ssr": "vite build -c vite.npm.config.ts",
     "analyze": "ANALYZE=true vite build",

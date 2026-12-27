@@ -4,7 +4,7 @@ Start the CMS Block API and the widget from the platform root in separate termin
 
 ```sh
 npm --prefix widgets-api/cmsblock start
-npm --prefix widgets/cmsblock run dev
+./launcher/scripts/widget-dev.sh cmsblock
 ```
 
 The local runtime points at the CMS Block API on port 4191. Open a single block
@@ -50,6 +50,7 @@ or behind authenticated access.
 
 ## Checks
 
+- Run `npx tsx packages/widget-validation/src/cli.ts cmsblock` from the platform root to check the same templates as the development launcher.
 - Run `npm run build` and `npm run test:package` in the widget.
 - Run `TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx --test tests/*.test.ts` in the widget.
 - Run `mise run widget-test -- cmsblock` from the platform root.

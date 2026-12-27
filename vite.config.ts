@@ -1,6 +1,4 @@
-import { readFile } from "node:fs/promises";
-import { localContract } from "./src/bootstrap/config/localContract.ts";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import pkg from "./package.json" with { type: "json" };
 import { fileURLToPath } from "node:url";
@@ -14,29 +12,6 @@ const isAnalyze = process.env.ANALYZE === "true";
 const widgetName = pkg.name.replace(/^widget-/, "");
 const widgetDir = dirname(fileURLToPath(import.meta.url));
 
-const publishedPreview: Plugin = {
-  name: "cmsblock-published-preview",
-  configureServer(server) {
-    const load = async (file: string) => JSON.parse(await readFile(resolve(widgetDir, "public", file), "utf8"));
-    server.middlewares.use("/ssr", async (req, res, next) => {
-      try {
-        const url = new URL(req.url ?? "/", "http://localhost");
-        const selected = localContract(url.searchParams.get("contract"));
-        const contract = await load(selected);
-        const runtime = await load("reactedge-runtime.json");
-        const { buildBootstrap, renderHtml } = await server.ssrLoadModule("/src/bootstrap/ssr/render.tsx");
-        const bootstrap = await buildBootstrap(runtime, contract);
-        const html = renderHtml(contract, runtime, bootstrap);
-        res.setHeader("Content-Type", "text/html; charset=utf-8");
-        res.setHeader("Cache-Control", "no-store");
-        res.end('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/src/styles/widget.css?direct">' + html);
-      } catch (error) {
-        next(error);
-      }
-    });
-  },
-};
-
 export default defineConfig({
   resolve: {
     alias: {
@@ -49,7 +24,6 @@ export default defineConfig({
 
   plugins: [
     react(),
-    publishedPreview,
     reactEdgeVisualizer(isAnalyze),
     manifestPlugin({
       widgetName,
