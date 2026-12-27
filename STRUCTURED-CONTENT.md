@@ -6,16 +6,17 @@ Run the development server from the ReactEdge platform checkout.
 npm --prefix widgets/cmsblock run dev
 ```
 
-Open one contract at a time by appending its query string to the Vite URL.
+Open the Vite URL to edit the banner. Append `?contract=region` to edit the region.
 
-| Query string | Contract | Block ID |
+| Local URL path | Contract | Block ID |
 | --- | --- | --- |
-| `?contract=banner` | `public/structured-story.json` | `florist-banner` |
-| `?contract=region` | `public/structured-delivery.json` | `florist-region` |
+| `/` or `/?contract=banner` | `public/default.json` | `florist-banner` |
+| `/?contract=region` | `public/region.json` | `florist-region` |
 
 Save your draft before navigating to the other contract. Each page loads one
-widget instance. A missing or unrecognised contract uses `public/default.json`
-and the existing API workflow.
+widget instance. Unrecognised contract names fall back to the banner.
+Both supplied contracts use browser storage. The development page loads runtime
+configuration only for contracts that list `cmsblockApi` in `integration.requires`.
 
 The contracts are based on the florist case study's Story.tsx and Information.tsx front card.
 CMSBlock only reads field descriptors and content. Text, multiline fields and

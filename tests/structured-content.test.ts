@@ -5,11 +5,11 @@ import { matchesContent, type StructuredTemplate } from "../src/Model/Structured
 import { loadStructuredRecord, saveStructuredRecord, storageKey } from "../src/services/cmsblock/StructuredContentStorage.ts";
 
 function fixture(name: string): StructuredTemplate {
-    return JSON.parse(readFileSync(new URL(`../public/structured-${name}.json`, import.meta.url), "utf8")).data.structured;
+    return JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8")).data.structured;
 }
 
-const story = fixture("story");
-const delivery = fixture("delivery");
+const story = fixture("default");
+const delivery = fixture("region");
 
 test("Both actual content structures match their declared fields", () => {
     assert.ok(matchesContent(story.fields, story.initialContent));

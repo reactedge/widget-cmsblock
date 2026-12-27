@@ -76,8 +76,8 @@ test("hosted SSR suppresses drafts until a published revision is available", () 
 });
 
 test("Structured contracts accept different host-defined fields without an API declaration", () => {
-    for (const name of ["story", "delivery"]) {
-        const input = JSON.parse(readFileSync(new URL(`../public/structured-${name}.json`, import.meta.url), "utf8"));
+    for (const name of ["default", "region"]) {
+        const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
         const preview = readPreviewConfig(input);
         assert.ok(preview.data.structured);
         assert.deepEqual(preview.integration.requires, []);

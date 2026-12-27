@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openEditor(page: Page, contract: "banner" | "region") {
-    await page.goto(`/?contract=${contract}`);
+    await page.goto(contract === "region" ? "/?contract=region" : "/");
     const host = page.locator("cmsblock-widget");
     await expect(host).toHaveCount(1);
     const name = contract === "banner" ? "Our story" : "Local delivery";
@@ -29,14 +29,14 @@ test("Show a single structured content editor with the fields defined by the sel
         if (path.endsWith(".json")) requests.push(path);
     });
     const story = await openEditor(page, "banner");
-    expect(requests).toEqual(["/structured-story.json"]);
+    expect(requests).toEqual(["/default.json"]);
     await expect(story.getByLabel("Image path")).toHaveValue("/5409710.webp");
     await expect(story.getByLabel("Image alternative text")).toHaveValue("Florist arranging fresh flowers at a wooden workbench");
     await expect(story.getByLabel("Title", { exact: true })).toHaveValue("Your local Bristol florist");
     await expect(story.getByLabel("Link destination")).toHaveValue("/contact");
     requests.length = 0;
     const delivery = await openEditor(page, "region");
-    expect(requests).toEqual(["/structured-delivery.json"]);
+    expect(requests).toEqual(["/region.json"]);
     await expect(delivery.getByLabel("Title", { exact: true })).toHaveValue("Flowers within 24 hours");
     await expect(delivery.getByLabel("Content (HTML)")).toHaveValue(/BS8/);
     await expect(delivery.getByLabel("Link text 1")).toHaveValue("Check your postcode");
