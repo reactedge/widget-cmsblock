@@ -2,7 +2,7 @@ import {expect, test, type Locator} from "@playwright/test";
 import {BlockService} from "./BlockService.ts";
 
 const contract = {
-    data: {title: "News editor", templateId: "editorial", source: {format: "text", content: "Opening hours"}},
+    data: {blockId: "news_7", title: "News editor", templateId: "editorial", source: {format: "text", content: "Opening hours"}},
     settings: {colour: "#285078"},
     integration: {requires: ["cmsblockApi"]},
 };
@@ -17,13 +17,13 @@ let html: Locator;
 let preview: Locator;
 
 test.beforeEach(async ({page}) => {
-    service = new BlockService();
+    service = new BlockService(contract.data.blockId);
     await page.route("**/default.json", route => route.fulfill({json: contract}));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({json: {
         integrations: {cmsblockApi: {api: new URL(route.request().url()).origin}},
-        context: {storeCode: "test", sku: "demo"},
+        context: {storeCode: "test", sku: "ABC"},
     }}));
-    await page.route("**/cmsblock/blocks/demo**", route => service.respond(route));
+    await page.route(`**/cmsblock/blocks/${service.id}**`, route => service.respond(route));
     await page.route(image.src, route => route.fulfill({
         contentType: "image/svg+xml",
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="80"/>',

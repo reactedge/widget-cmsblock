@@ -6,7 +6,7 @@ import { checkNpmPackage } from "../../../packages/widget-build/shared-resources
 import { WidgetComponent } from "../dist/npm/ssr.js";
 
 const id = checkNpmPackage({ css: true });
-for (const [file, title] of [["florist-banner", "Your local Bristol florist"], ["florist-region", "Flowers within 24 hours"]]) {
+for (const [file, title] of [["banner", "Your local Bristol florist"], ["region", "Flowers within 24 hours"]]) {
     const contract = JSON.parse(readFileSync(`public/${file}.json`, "utf8"));
     const html = renderToStaticMarkup(createElement(WidgetComponent, { contract }));
     assert.ok(html.includes(`reactedge-${id}`));
@@ -16,14 +16,14 @@ for (const [file, title] of [["florist-banner", "Your local Bristol florist"], [
 
 const runtime = JSON.parse(readFileSync("public/reactedge-runtime.json", "utf8"));
 const bootstrap = { record: {
-    id: "demo", templateId: "editorial",
+    id: "news_7", templateId: "editorial",
     layoutId: "image-above",
     published: { html: "<p>Open Saturday</p>", css: "", revision: 1, status: "approved" },
 } };
 const draft = {
     settings: { colour: "#1f2937" },
     integration: { requires: ["cmsblockApi"] },
-    data: { title: "News & events", source: { format: "html", content: "<b>Draft</b>" } },
+    data: { blockId: bootstrap.record.id, title: "News & events", source: { format: "html", content: "<b>Draft</b>" } },
 };
 const render = options => renderToStaticMarkup(createElement(WidgetComponent, { contract: draft, ...options }));
 const preview = render();

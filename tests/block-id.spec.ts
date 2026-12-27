@@ -9,7 +9,7 @@ test("Allow hosts to configure a CMSBlock identifier so the existing API workflo
     } }));
     await page.route("**/reactedge-runtime.json", route => route.fulfill({ json: {
         integrations: { cmsblockApi: { api: new URL(route.request().url()).origin } },
-        context: { storeCode: "test", sku: "demo", blockId: "florist-banner" },
+        context: { storeCode: "test", sku: "ABC", blockId: "runtime_7" },
     } }));
     await page.route("**/cmsblock/blocks/**", route => {
         calls.push(new URL(route.request().url()).pathname);

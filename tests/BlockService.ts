@@ -17,7 +17,7 @@ function manualHtml({ source }: CmsBlockRecord) {
 
 export class BlockService {
     readonly id: string;
-    constructor(id = "demo") { this.id = id; }
+    constructor(id: string) { this.id = id; }
     record: CmsBlockRecord | null = null;
     fail = "";
     calls: string[] = [];

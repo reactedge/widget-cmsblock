@@ -1,4 +1,4 @@
-import { DEFAULT_BLOCK_ID } from "./BlockId.ts";
+import { BlockIdSchema } from "./BlockId.ts";
 import { parseConfig, type SchemaWidgetConfig } from "./ConfigSchema.ts";
 import type { WidgetActivity } from "@reactedge/framework/activity";
 import {
@@ -46,7 +46,7 @@ export function readWidgetConfig(
 }
 
 export function resolveBlockId(data: SchemaWidgetConfig["data"] | undefined, runtimeId?: string): string {
-    return data?.structured?.blockId ?? data?.blockId ?? runtimeId ?? DEFAULT_BLOCK_ID;
+    return BlockIdSchema.parse(data?.structured?.blockId ?? data?.blockId ?? runtimeId);
 }
 
 export function resolveConfig(

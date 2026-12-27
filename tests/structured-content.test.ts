@@ -1,21 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { structuredTemplate } from "./contracts.ts";
 import test from "node:test";
-import { matchesContent, type StructuredTemplate } from "../src/Model/StructuredContent.ts";
+import { matchesContent } from "../src/Model/StructuredContent.ts";
 
-
-function fixture(name: string): StructuredTemplate {
-    return JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8")).data.structured;
-}
-
-const story = fixture("florist-banner");
-const delivery = fixture("florist-region");
+const story = structuredTemplate("banner");
+const delivery = structuredTemplate("region");
 
 test("Both actual content structures match their declared fields", () => {
     assert.ok(matchesContent(story.fields, story.initialContent));
     assert.ok(matchesContent(delivery.fields, delivery.initialContent));
-    assert.equal(story.blockId, "florist-banner");
-    assert.equal(delivery.blockId, "florist-region");
+    assert.notEqual(story.blockId, delivery.blockId);
     assert.deepEqual(story.initialContent.image, {src: "/5409710.webp", alt: "Florist arranging fresh flowers at a wooden workbench"});
     assert.match(String(delivery.initialContent.content), /BS1.*City Centre/);
     assert.match(String(delivery.initialContent.content), /BS8.*Clifton/);
@@ -25,7 +19,7 @@ test("Both actual content structures match their declared fields", () => {
     assert.ok(!matchesContent(story.fields, { ...story.initialContent, unexpected: "value" }));
 });
 
-test("The existing API client uses the selected block ID and preserves the demo default", async () => {
+test("The API client requires a valid block ID and uses it for each request", async () => {
     const { createCmsBlockApiClient } = await import("../src/services/cmsblock/CmsBlockApi.ts");
     const original = globalThis.fetch;
     const calls: string[] = [];
@@ -34,14 +28,10 @@ test("The existing API client uses the selected block ID and preserves the demo 
         return new Response(null, {status: 404});
     };
     try {
-        await createCmsBlockApiClient("https://cms.example.test/").get();
-        await createCmsBlockApiClient("https://cms.example.test/", "florist-banner").get();
-        await createCmsBlockApiClient("https://cms.example.test", "florist-region").get();
-        assert.deepEqual(calls, [
-            "https://cms.example.test/cmsblock/blocks/demo",
-            "https://cms.example.test/cmsblock/blocks/florist-banner",
-            "https://cms.example.test/cmsblock/blocks/florist-region",
-        ]);
+        const ids = [story.blockId, delivery.blockId, "9New_block-21"];
+        for (const id of ids) await createCmsBlockApiClient("https://cms.example.test/", id).get();
+        assert.deepEqual(calls, ids.map(id => `https://cms.example.test/cmsblock/blocks/${id}`));
+        assert.throws(() => createCmsBlockApiClient("https://cms.example.test", ""));
         assert.throws(() => createCmsBlockApiClient("https://cms.example.test", "../other"));
     } finally { globalThis.fetch = original; }
 });
@@ -49,13 +39,11 @@ test("The existing API client uses the selected block ID and preserves the demo 
 test("Local contract names match block IDs and preserve existing bookmarks", async () => {
     const { localContract } = await import("../src/bootstrap/config/localContract.ts");
     assert.equal(localContract(null), "default.json");
-    for (const id of ["demo", story.blockId, delivery.blockId, "9New_block-21"]) {
+    for (const id of [story.blockId, delivery.blockId, "9New_block-21"]) {
         assert.equal(localContract(id), `${id}.json`);
     }
-    for (const id of ["../file", "x/y", "x.json", "a".repeat(81)]) {
+    for (const id of ["reactedge-runtime", "../file", "x/y", "x.json", "a".repeat(81)]) {
         assert.throws(() => localContract(id));
     }
-    assert.deepEqual(fixture("default"), story);
-    assert.deepEqual(fixture("banner"), story);
-    assert.deepEqual(fixture("region"), delivery);
+    assert.deepEqual(structuredTemplate("default"), story);
 });

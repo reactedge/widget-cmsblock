@@ -1,4 +1,4 @@
-import { BlockIdSchema, DEFAULT_BLOCK_ID } from "../../bootstrap/config/BlockId.ts";
+import { BlockIdSchema } from "../../bootstrap/config/BlockId.ts";
 import type { CmsBlockDraft } from "../../Model/CmsBlock.ts";
 
 export interface CmsBlockRevision {
@@ -65,7 +65,7 @@ async function readResponse(response: Response): Promise<unknown> {
     return data;
 }
 
-export function createCmsBlockApiClient(apiUrl: string, blockId = DEFAULT_BLOCK_ID): CmsBlockApiClient {
+export function createCmsBlockApiClient(apiUrl: string, blockId: string): CmsBlockApiClient {
     const id = BlockIdSchema.parse(blockId);
     const base = apiUrl.replace(/\/+$/, "") + `/cmsblock/blocks/${id}`;
 

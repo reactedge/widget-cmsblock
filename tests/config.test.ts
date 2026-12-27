@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { loadContract } from "./contracts.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
@@ -6,7 +6,7 @@ import { buildBootstrap, renderHtml } from "../src/bootstrap/ssr/render.tsx";
 import type { CmsBlockRecord } from "../src/services/cmsblock/CmsBlockApi.ts";
 
 const contract = {
-    data: { title: "News & events" },
+    data: { blockId: "news_7", title: "News & events" },
     settings: { colour: "#234" },
     integration: { requires: ["cmsblockApi"] },
 };
@@ -27,7 +27,7 @@ test("both readers freeze schema defaults and the browser exposes only the CMS s
         ...contract,
         data: { ...contract.data, templateId: "editorial", source: { format: "text", content: "" } },
     });
-    assert.deepEqual(browser, { ...preview, runtime: { ...context, blockId: "demo" }, integrations: { cmsblockApi } });
+    assert.deepEqual(browser, { ...preview, runtime: { ...context, blockId: contract.data.blockId }, integrations: { cmsblockApi } });
 });
 
 test("both readers validate the title and require exactly one CMS service declaration", () => {
@@ -61,7 +61,7 @@ test("contract-only SSR renders the title and escapes authored HTML without edit
 
 test("hosted SSR suppresses drafts until a published revision is available", () => {
     const record: CmsBlockRecord = {
-        id: "demo", revision: 2, source, templateId: "editorial", layoutId: "image-above",
+        id: contract.data.blockId, revision: 2, source, templateId: "editorial", layoutId: "image-above",
         pending: { html: "<p>Pending</p>", css: "", revision: 2, status: "inreview" },
         published: null,
     };
@@ -76,8 +76,8 @@ test("hosted SSR suppresses drafts until a published revision is available", () 
 });
 
 test("Banner and region use the CMS service and render contract previews as HTML", () => {
-    for (const name of ["florist-banner", "florist-region"]) {
-        const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
+    for (const name of ["banner", "region"]) {
+        const input = loadContract(name);
         const preview = readPreviewConfig(input);
         assert.ok(preview.data.structured);
         assert.deepEqual(preview.integration.requires, ["cmsblockApi"]);
@@ -85,7 +85,7 @@ test("Banner and region use the CMS service and render contract previews as HTML
         const html = renderHtml(input);
         assert.match(html, /<h2>(Your local Bristol florist|Flowers within 24 hours)<\/h2>/);
         assert.match(html, /<a [^>]*href="\/contact"/);
-        const suffix = name === "florist-banner" ? "contact" : "postcode";
+        const suffix = name === "banner" ? "contact" : "postcode";
         assert.ok(html.includes(`class="cmsblock-cta-${suffix}"`));
         assert.doesNotMatch(html, /<pre>|initialContent/);
         assert.doesNotMatch(html, /<button|<textarea|<input/);
@@ -97,8 +97,10 @@ test("Banner and region use the CMS service and render contract previews as HTML
 });
 
 test("Configured block identifiers are preserved and unsafe values are rejected", () => {
-    const named = readWidgetConfig(contract, { ...runtime, context: { ...context, blockId: "florist-banner" } });
-    assert.equal(named.runtime.blockId, "florist-banner");
+    const unbound = { ...contract, data: { title: "Unbound" } };
+    const named = readWidgetConfig(unbound, { ...runtime, context: { ...context, blockId: "runtime_7" } });
+    assert.equal(named.runtime.blockId, "runtime_7");
+    assert.throws(() => readWidgetConfig(unbound, runtime));
     assert.throws(() => readWidgetConfig(contract, { ...runtime, context: { ...context, blockId: "../other" } }));
 });
 
@@ -116,8 +118,8 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
         });
     };
     try {
-        const input = JSON.parse(readFileSync(new URL("../public/florist-region.json", import.meta.url), "utf8"));
-        for (const id of ["9New_block-21", "florist-region"]) {
+        const input = loadContract("region");
+        for (const id of ["9New_block-21", input.data.structured.blockId]) {
             input.data.structured.blockId = id;
             calls.length = 0;
             const selected = await buildBootstrap(runtime, input);
@@ -125,7 +127,7 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
             const html = renderHtml(input, runtime, selected);
             assert.ok(html.includes(`<p>Approved ${id}</p>`));
             assert.match(html, /cmsblock-layout--image-right/);
-            assert.doesNotMatch(html, /<pre>|onclick|script|<button|Approved demo/);
+            assert.doesNotMatch(html, /<pre>|onclick|script|<button/);
             const pending = { ...selected.published!, status: "inreview" as const };
             assert.doesNotMatch(renderHtml(input, runtime, {blockId: id, published: pending}), /Approved/);
             assert.doesNotMatch(renderHtml(input, runtime, {...selected, blockId: "another"}), /Approved/);
@@ -133,6 +135,8 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
         calls.length = 0;
         await buildBootstrap({ ...runtime, context: { ...context, blockId: "runtime_7" } });
         assert.deepEqual(calls, ["/api/cmsblock/blocks/runtime_7/published"]);
+        await assert.rejects(buildBootstrap(runtime));
+        await assert.rejects(buildBootstrap(runtime, { ...contract, data: { title: "Unbound" } }));
         input.data.structured.blockId = "../bad";
         await assert.rejects(buildBootstrap(runtime, input));
         assert.equal(calls.length, 1);
@@ -140,7 +144,7 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
 });
 
 test("CTA previews use numbered classes when a class is missing or invalid", () => {
-    const input = JSON.parse(readFileSync(new URL("../public/florist-region.json", import.meta.url), "utf8"));
+    const input = loadContract("region");
     input.data.structured.initialContent.cta = [
         {label: "Old link", href: "/old"},
         {label: "Invalid class", href: "/invalid", className: 'cmsblock-cta-bad" onclick="bad()'},
