@@ -1,9 +1,14 @@
 {
   "id": "cmsblock",
   "widget": "cmsblock",
-  "description": "Allow content editors to create, style, review and publish responsive website content blocks using AI-assisted generation and human approval.",
+  "description": "Edit, review and publish independent content blocks manually, with optional AI-assisted drafts.",
   "useCases": [
     "Display the editor title using the title and colour defined in the contract.",
+    "Load and save each configured block independently without changing other blocks.",
+    "Restore the saved plain text eyebrow and title, HTML content, image URL, alternative text and image position when reopening a block.",
+    "Allow editors to review and publish a manually authored block without requesting AI assistance.",
+    "Render the image on the selected left or right side of the published content on wide screens.",
+    "Remove unsupported elements and attributes from HTML before rendering a draft or published block.",
     "Allow content editors to create or modify content using plain text or HTML.",
     "Allow content editors to select an editorial, feature or promotional template.",
     "Allow content editors to position an image above, to the left or to the right of the content.",

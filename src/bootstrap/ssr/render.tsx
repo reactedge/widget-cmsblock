@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import type { ReactEdgeRuntimeConfig } from "../config/Config.ts";
-import type { CmsBlockBootstrap } from "../../services/cmsblock/CmsBlockApi.ts";
+import type { CmsBlockBootstrap, CmsBlockPublications } from "../../services/cmsblock/CmsBlockApi.ts";
 import { WIDGET_ID } from "../config/Config.ts";
 import { WidgetView } from "../view/WidgetView.tsx";
 
@@ -8,7 +8,7 @@ import { WidgetView } from "../view/WidgetView.tsx";
 export const renderHtml = (
     contract: unknown,
     runtime: ReactEdgeRuntimeConfig,
-    bootstrap: CmsBlockBootstrap
+    bootstrap: CmsBlockBootstrap | CmsBlockPublications
 ): string => renderToString(
     <div className={`reactedge-${WIDGET_ID}`}>
         <WidgetView contract={contract} runtime={runtime} bootstrapData={bootstrap} />

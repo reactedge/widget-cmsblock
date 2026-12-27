@@ -44,7 +44,7 @@ export const CmsBlockLayoutPicker = () => {
                     <h2 aria-live="polite">{selectedLayout.label}</h2>
                     <p>{selectedLayout.description}</p>
                     <p className="cmsblock-editor__layout-notice">
-                        Your layout is saved independently and applied to the next generated revision.
+                        Your layout is saved independently and applied to the next revision.
                     </p>
                 </div>
             </div>

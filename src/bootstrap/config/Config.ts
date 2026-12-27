@@ -28,6 +28,10 @@ export interface WidgetConfig {
 
 export const WIDGET_ID = "cmsblock";
 
+export function readPreviewConfig(contract: unknown) {
+    return Object.freeze(parseConfig(contract));
+}
+
 export function readWidgetConfig(
     contract: unknown,
     runtime: unknown,

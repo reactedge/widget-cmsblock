@@ -1,5 +1,8 @@
-/** Source is preserved exactly as authored; editing it does not execute HTML. */
+export const CMS_BLOCK_IDS = ["home-banner", "region", "demo"] as const;
+export type CmsBlockId = (typeof CMS_BLOCK_IDS)[number];
 export type CmsBlockSource = {
+    eyebrow?: string | undefined;
+    title?: string | undefined;
     format: 'text' | 'html';
     content: string;
 };

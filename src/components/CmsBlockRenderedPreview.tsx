@@ -1,3 +1,4 @@
+import { sanitizeRevision } from "../lib/sanitizeRevision.ts";
 import type { CmsBlockRevision } from "../services/cmsblock/CmsBlockApi.ts";
 import type { CmsBlockTemplateId } from "../Model/CmsBlock.ts";
 import type { CmsBlockLayoutId } from "../Model/CmsBlockLayout.ts";
@@ -19,6 +20,6 @@ export const CmsBlockRenderedPreview = ({
     <div
         className={`cmsblock-editor__rendered cmsblock-review-preview cmsblock-theme--${templateId} cmsblock-layout--${layoutId}`}
         aria-label={title}
-        dangerouslySetInnerHTML={{ __html: revision.html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeRevision(revision.html) }}
     />
 );

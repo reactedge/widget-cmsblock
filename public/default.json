@@ -1,9 +1,13 @@
 {
   "data": {
+    "blockId": "home-banner",
+    "layoutId": "image-left",
     "title": "CMS Block",
     "source": {
-      "format": "text",
-      "content": "Add your content here. Select a template to prepare it for AI-assisted styling."
+      "format": "html",
+      "eyebrow": "",
+      "title": "",
+      "content": "<p>Add your content here.</p>"
     },
     "templateId": "editorial"
   },

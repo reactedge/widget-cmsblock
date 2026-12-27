@@ -69,8 +69,8 @@ export function useCmsBlockController(
 
     const changed = JSON.stringify(draft) !== JSON.stringify(savedDraft);
 
-    const updateContent = (content: string) => setDraft((current) => ({
-        ...current, source: { ...current.source, content },
+    const updateText = (field: "eyebrow" | "title" | "content", value: string) => setDraft((current) => ({
+        ...current, source: { ...current.source, [field]: value },
     }));
     const updateFormat = (format: CmsBlockDraft["source"]["format"]) => setDraft((current) => ({
         ...current, source: { ...current.source, format },
@@ -114,22 +114,19 @@ export function useCmsBlockController(
         }
         const next = await execute(() => cmsBlockApi.save(draft), "Source and template saved.");
         if (next) {
-            setSavedDraft({
-                source: next.source,
-                templateId: next.templateId,
-                layoutId: next.layoutId ?? legacyLayoutForTemplate(next.templateId),
-                ...(next.image ? { image: next.image } : {}),
-            });
+            const saved = draftFromRecord(next);
+            setSavedDraft(saved);
+            setDraft(current => current === draft ? saved : current);
             setMode("edit");
         }
     };
 
-    const generate = async () => {
+    const prepare = async (method: "manual" | "generate") => {
         if (changed) {
             setError("Save your changes before generating.");
             return;
         }
-        const next = await execute(() => cmsBlockApi.generate(), "Generated draft ready for review.");
+        const next = await execute(cmsBlockApi[method], "Draft ready for review.");
         if (next?.pending) setMode("review");
     };
 
@@ -148,8 +145,8 @@ export function useCmsBlockController(
     return {
         draft, record, setRecord, changed, busy, loading, error, message, mode, setMode,
         showSourcePreview, setShowSourcePreview,
-        updateContent, updateFormat, updateTemplate, updateLayout, updateImage,
-        reset, save, generate, approve, reject,
+        updateText, updateFormat, updateTemplate, updateLayout, updateImage,
+        reset, save, prepare, approve, reject,
     };
 }
 
