@@ -1,0 +1,16 @@
+{
+  "data": {
+    "blockId": "demo",
+    "title": "CMS Block",
+    "source": {
+      "format": "text",
+      "content": "Add your content here."
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": ["cmsblockApi"]
+  }
+}

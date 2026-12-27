@@ -1,3 +1,4 @@
+import { BlockIdSchema, DEFAULT_BLOCK_ID } from "../../bootstrap/config/BlockId.ts";
 import type { CmsBlockDraft } from "../../Model/CmsBlock.ts";
 
 export interface CmsBlockRevision {
@@ -13,6 +14,11 @@ export interface CmsBlockRecord extends CmsBlockDraft {
     id: string;
     revision: number;
     pending: CmsBlockRevision | null;
+    published: CmsBlockRevision | null;
+}
+
+export interface CmsBlockPublication {
+    blockId: string;
     published: CmsBlockRevision | null;
 }
 
@@ -59,8 +65,8 @@ async function readResponse(response: Response): Promise<unknown> {
     return data;
 }
 
-export function createCmsBlockApiClient(apiUrl: string, id = "demo"): CmsBlockApiClient {
-    if (!/^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)) throw new Error("Invalid CMSBlock identifier.");
+export function createCmsBlockApiClient(apiUrl: string, blockId = DEFAULT_BLOCK_ID): CmsBlockApiClient {
+    const id = BlockIdSchema.parse(blockId);
     const base = apiUrl.replace(/\/+$/, "") + `/cmsblock/blocks/${id}`;
 
     async function send(

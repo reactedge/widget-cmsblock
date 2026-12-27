@@ -1,3 +1,4 @@
+import { BlockIdSchema } from "./BlockId.ts";
 import { z } from "zod";
 
 export const SchemaRuntimeConfig = z.object({
@@ -10,7 +11,7 @@ export const SchemaRuntimeConfig = z.object({
         storeCode: z.string(),
         sku: z.string(),
         category: z.string().optional(),
-        blockId: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/).optional(),
+        blockId: BlockIdSchema.optional(),
     }),
 });
 

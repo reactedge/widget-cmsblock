@@ -48,11 +48,14 @@ test("The existing API client uses the selected block ID and preserves the demo 
 
 test("Local contract names match block IDs and preserve existing bookmarks", async () => {
     const { localContract } = await import("../src/bootstrap/config/localContract.ts");
-    for (const value of [null, "banner", story.blockId]) {
-        assert.equal(localContract(value), `${story.blockId}.json`);
+    assert.equal(localContract(null), "default.json");
+    for (const id of ["demo", story.blockId, delivery.blockId, "9New_block-21"]) {
+        assert.equal(localContract(id), `${id}.json`);
     }
-    for (const value of ["region", delivery.blockId]) {
-        assert.equal(localContract(value), `${delivery.blockId}.json`);
+    for (const id of ["../file", "x/y", "x.json", "a".repeat(81)]) {
+        assert.throws(() => localContract(id));
     }
     assert.deepEqual(fixture("default"), story);
+    assert.deepEqual(fixture("banner"), story);
+    assert.deepEqual(fixture("region"), delivery);
 });

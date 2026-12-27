@@ -14,15 +14,19 @@ on the widget dev server, normally http://localhost:5173.
 | --- | --- | --- | --- |
 | `florist-banner` | `public/florist-banner.json` | `/?contract=florist-banner` | `/ssr?contract=florist-banner` |
 | `florist-region` | `public/florist-region.json` | `/?contract=florist-region` | `/ssr?contract=florist-region` |
-| `demo` | Original editor defaults | `/?contract=demo` | `/ssr?contract=demo` |
+| `demo` | `public/demo.json` | `/?contract=demo` | `/ssr?contract=demo` |
 
 The banner is the default at `/` and `/ssr`. Both routes still accept
 `?contract=banner` and `?contract=region`. For platform compatibility,
 `public/default.json` is a relative symlink to `florist-banner.json`.
 
-The contract's structured block ID takes precedence over the runtime context.
-For the original editor the runtime context selects the block, defaulting to
-`demo`. Each contract supplies initial content only until the first API save.
+The editor and SSR read `?contract=name` from `public/name.json`. The filename
+selects a contract. Its block ID identifies the saved record. Use
+`data.structured.blockId` for structured fields or `data.blockId` for the
+original editor. Older contracts without an ID use `runtime.context.blockId`,
+falling back to `demo`. IDs contain 1–80 letters, digits, hyphens or underscores
+and start with a letter or digit. The API accepts new IDs without registration.
+Each contract supplies initial content only until the first API save.
 The banner image path must resolve on the host or be replaced with an HTTPS URL.
 The region supports a collection of links.
 

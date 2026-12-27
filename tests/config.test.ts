@@ -27,7 +27,7 @@ test("both readers freeze schema defaults and the browser exposes only the CMS s
         ...contract,
         data: { ...contract.data, templateId: "editorial", source: { format: "text", content: "" } },
     });
-    assert.deepEqual(browser, { ...preview, runtime: context, integrations: { cmsblockApi } });
+    assert.deepEqual(browser, { ...preview, runtime: { ...context, blockId: "demo" }, integrations: { cmsblockApi } });
 });
 
 test("both readers validate the title and require exactly one CMS service declaration", () => {
@@ -116,21 +116,26 @@ test("SSR fetches published HTML and selects only the contract's approved revisi
         });
     };
     try {
-        const all = await buildBootstrap(runtime);
-        for (const name of ["florist-banner", "florist-region"]) {
-            const input = JSON.parse(readFileSync(new URL(`../public/${name}.json`, import.meta.url), "utf8"));
-            const id = input.data.structured.blockId;
-            const html = renderHtml(input, runtime, all);
-            assert.ok(html.includes(`<p>Approved ${id}</p>`));
-            assert.match(html, /cmsblock-layout--image-right/);
-            assert.doesNotMatch(html, /<pre>|onclick|script|<button|Approved demo/);
+        const input = JSON.parse(readFileSync(new URL("../public/florist-region.json", import.meta.url), "utf8"));
+        for (const id of ["9New_block-21", "florist-region"]) {
+            input.data.structured.blockId = id;
             calls.length = 0;
             const selected = await buildBootstrap(runtime, input);
             assert.deepEqual(calls, [`/api/cmsblock/blocks/${id}/published`]);
-            assert.equal(renderHtml(input, runtime, selected), html);
-            const pending = { ...selected.publishedById[id]!, status: "inreview" as const };
-            assert.doesNotMatch(renderHtml(input, runtime, {publishedById: {[id]: pending}}), /Approved/);
+            const html = renderHtml(input, runtime, selected);
+            assert.ok(html.includes(`<p>Approved ${id}</p>`));
+            assert.match(html, /cmsblock-layout--image-right/);
+            assert.doesNotMatch(html, /<pre>|onclick|script|<button|Approved demo/);
+            const pending = { ...selected.published!, status: "inreview" as const };
+            assert.doesNotMatch(renderHtml(input, runtime, {blockId: id, published: pending}), /Approved/);
+            assert.doesNotMatch(renderHtml(input, runtime, {...selected, blockId: "another"}), /Approved/);
         }
+        calls.length = 0;
+        await buildBootstrap({ ...runtime, context: { ...context, blockId: "runtime_7" } });
+        assert.deepEqual(calls, ["/api/cmsblock/blocks/runtime_7/published"]);
+        input.data.structured.blockId = "../bad";
+        await assert.rejects(buildBootstrap(runtime, input));
+        assert.equal(calls.length, 1);
     } finally { globalThis.fetch = original; }
 });
 

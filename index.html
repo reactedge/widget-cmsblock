@@ -15,9 +15,8 @@
     if (!element) throw new Error("cmsblock-widget element not found");
 
     const selected = localContract(new URLSearchParams(location.search).get("contract"));
-    const contract = typeof selected === "string" ? await loader.loadContract(selected) : selected;
+    const contract = await loader.loadContract(selected);
     const runtime = await loader.loadRuntime();
-    if (typeof selected !== "string") runtime.context.blockId = "demo";
     requestAnimationFrame(() => mount(element, contract, undefined, runtime));
 </script>
 

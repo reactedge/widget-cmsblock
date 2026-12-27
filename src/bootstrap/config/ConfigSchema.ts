@@ -1,3 +1,4 @@
+import { BlockIdSchema } from "./BlockId.ts";
 import { z } from "zod";
 import { StructuredContentSchema } from "./StructuredContentSchema.ts";
 
@@ -7,6 +8,7 @@ const WidgetSourceSchema = z.object({
 }).strict().default({ format: "text", content: "" });
 
 const WidgetDataSchema = z.object({
+    blockId: BlockIdSchema.optional(),
     title: z.string().min(1),
     source: WidgetSourceSchema,
     templateId: z.enum(["editorial", "feature", "promotion"]).default("editorial"),

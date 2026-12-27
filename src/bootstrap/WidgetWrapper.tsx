@@ -20,7 +20,7 @@ export default function WidgetWrapper({ contract, runtime, bootstrap }: Props) {
     const [bootReady, setBootReady] = useState(false);
     const config = readWidgetConfig(contract, runtime, activity);
     const initialData: CmsBlockBootstrap | undefined = isCmsBlockBootstrap(bootstrap) &&
-        (bootstrap.record === null || bootstrap.record.id === (config.runtime.blockId ?? "demo"))
+        (bootstrap.record === null || bootstrap.record.id === config.runtime.blockId)
         ? bootstrap
         : undefined;
 

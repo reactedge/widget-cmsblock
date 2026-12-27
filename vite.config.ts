@@ -22,9 +22,8 @@ const publishedPreview: Plugin = {
       try {
         const url = new URL(req.url ?? "/", "http://localhost");
         const selected = localContract(url.searchParams.get("contract"));
-        const contract = typeof selected === "string" ? await load(selected) : selected;
+        const contract = await load(selected);
         const runtime = await load("reactedge-runtime.json");
-        if (typeof selected !== "string") runtime.context.blockId = "demo";
         const { buildBootstrap, renderHtml } = await server.ssrLoadModule("/src/bootstrap/ssr/render.tsx");
         const bootstrap = await buildBootstrap(runtime, contract);
         const html = renderHtml(contract, runtime, bootstrap);

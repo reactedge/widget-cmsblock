@@ -1,7 +1,5 @@
-import { isCmsBlockBootstrap, type CmsBlockRevision } from "../../services/cmsblock/CmsBlockApi.ts";
+import { isCmsBlockBootstrap, type CmsBlockPublication } from "../../services/cmsblock/CmsBlockApi.ts";
 import { CmsBlockPublishedContent } from "../../components/CmsBlockPublishedContent.tsx";
-
-export type Publications = { publishedById: Record<string, CmsBlockRevision | null> };
 
 function selectRevision(bootstrap: unknown, id: string) {
     if (isCmsBlockBootstrap(bootstrap)) {
@@ -9,7 +7,8 @@ function selectRevision(bootstrap: unknown, id: string) {
         if (!record?.published || record.id !== id) return null;
         return { templateId: record.templateId, layoutId: record.layoutId, ...record.published };
     }
-    return (bootstrap as Publications | undefined)?.publishedById?.[id];
+    const publication = bootstrap as CmsBlockPublication | undefined;
+    return publication?.blockId === id ? publication.published : null;
 }
 
 export function PublishedBlock({ bootstrap, id }: { bootstrap: unknown; id: string }) {
