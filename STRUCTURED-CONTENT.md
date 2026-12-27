@@ -1,16 +1,23 @@
 # Structured content experiment
 
-Run from the ReactEdge platform checkout:
+Run the development server from the ReactEdge platform checkout.
 
 ```sh
 npm --prefix widgets/cmsblock run dev
 ```
 
-Open the Vite URL with `?structured=1` to see both editors. The ordinary
-development URL and API-backed AI workflow are unchanged.
+Open one contract at a time by appending its query string to the Vite URL.
 
-The two contracts in public/structured-story.json and public/structured-delivery.json
-are based on the florist case study's Story.tsx and Information.tsx front card.
+| Query string | Contract | Block ID |
+| --- | --- | --- |
+| `?contract=banner` | `public/structured-story.json` | `florist-banner` |
+| `?contract=region` | `public/structured-delivery.json` | `florist-region` |
+
+Save your draft before navigating to the other contract. Each page loads one
+widget instance. A missing or unrecognised contract uses `public/default.json`
+and the existing API workflow.
+
+The contracts are based on the florist case study's Story.tsx and Information.tsx front card.
 CMSBlock only reads field descriptors and content. Text, multiline fields and
 HTML source, grouped objects and collections are supported. The banner has an
 image object, eyebrow, title, HTML content and one CTA link; the region has an

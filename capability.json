@@ -19,7 +19,7 @@
     "Allow content editors to reject a generated draft and return to editing.",
     "Display the published revision independently of subsequent draft changes.",
     "Inform content editors when loading, saving, generating or publishing content fails.",
-    "Allow content editors to edit fields from two different host-defined structured content templates without selecting a layout or generating a draft with AI.",
+    "Show a single structured content editor with the fields defined by the selected contract.",
     "Allow content editors to edit, add and remove entries from a structured content collection.",
     "Allow content editors to save, review, discard unsaved changes and publish structured content without generation.",
     "Keep saved drafts and published structured revisions independent for each block across browser reloads.",
