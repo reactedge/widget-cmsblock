@@ -7,3 +7,5 @@ export interface PreviewProps {
 }
 
 export declare function WidgetComponent(props: PreviewProps): ReactElement;
+
+export declare function WebsiteJsonLd(props: { contract: unknown; siteUrl: string }): ReactElement;

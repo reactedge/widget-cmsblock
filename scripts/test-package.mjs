@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { checkNpmPackage } from "../../../packages/widget-build/shared-resources/widget-preset/testNpmPackage.mjs";
-import { WidgetComponent } from "../dist/npm/ssr.js";
+import { WebsiteJsonLd, WidgetComponent } from "../dist/npm/ssr.js";
 
 const id = checkNpmPackage({ css: true });
 const rendered = new Set();
@@ -41,3 +41,35 @@ assert.doesNotMatch(render({ bootstrap: { record: null } }), /News|Draft/);
 const published = render({ bootstrap });
 assert.match(published, /<p>Open Saturday<\/p>/);
 assert.doesNotMatch(published, /News|Draft/);
+
+const website = JSON.parse(readFileSync("examples/website.json", "utf8"));
+const renderWebsite = (contract, siteUrl = "https://florist.reactedge.net") =>
+    renderToStaticMarkup(createElement(WebsiteJsonLd, { contract, siteUrl }));
+const readWebsite = contract => {
+    const markup = renderWebsite(contract);
+    const match = markup.match(/^<script type="application\/ld\+json">([^<]+)<\/script>$/);
+    assert.ok(match, "Expected exactly one JSON-LD script without a visible wrapper");
+    return JSON.parse(match[1]);
+};
+const block = website.data.structured;
+assert.deepEqual(readWebsite(website), {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://florist.reactedge.net/#website",
+    url: "https://florist.reactedge.net/",
+    ...block.initialContent,
+});
+for (const url of ["javascript:alert(1)", "https://user@example.com", "https://example.com/contact"]) {
+    assert.throws(() => renderWebsite(website, url), /site origin/);
+}
+block.initialContent.name = "</script><script>alert(1)</script>";
+assert.equal(readWebsite(website).name, block.initialContent.name);
+block.initialContent.name = " ";
+assert.throws(() => renderWebsite(website));
+block.initialContent.name = "Example";
+block.templateId = "story";
+assert.throws(() => renderWebsite(website), /website template/);
+block.templateId = "website";
+block.fields.push({ key: "url", label: "Override", type: "text" });
+block.initialContent.url = "https://other.example";
+assert.throws(() => renderWebsite(website));
