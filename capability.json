@@ -3,6 +3,7 @@
   "widget": "cmsblock",
   "description": "Edit, review and publish individual CMS blocks manually or with optional AI assistance.",
   "useCases": [
+    "Render one WebSite JSON-LD script from a structured website contract and the host site origin during server rendering.",
     "Display the editor title using the title and colour defined in the contract.",
     "Allow content editors to create or modify content using plain text or HTML.",
     "Allow content editors to select an editorial, feature or promotional template.",
